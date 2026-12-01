@@ -1,4 +1,4 @@
-# 🚗 Velonix Car Configurator (3D Web App)
+# 🚗 Velonix Customs: 3D Car Showroom and Configurator
 
 An interactive 3D vehicle customization platform that allows users to design and visualize vehicles in real-time.
 
