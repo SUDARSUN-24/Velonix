@@ -126,7 +126,7 @@ html:not(.booting) .boot { clip-path: inset(0 0 100% 0); visibility: hidden; }
 .rail a.on { background: var(--neon); border-color: var(--neon); box-shadow: 0 0 14px var(--neon); height: 26px; border-radius: 6px; }
 
 /* ---------- SHARED ---------- */
-.eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: .72rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--neon); }
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: .72rem; font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: var(--neon-text); }
 .eyebrow .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 10px var(--neon); animation: pulse 1.6s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .3; } }
 .btn {
@@ -204,8 +204,8 @@ html[data-theme="light"] .lead { color: #3f3c52; }
 /* ---------- TICKER ---------- */
 .ticker { position: relative; z-index: 2; overflow: hidden; padding: 16px 0; border-block: 1px solid var(--line); background: var(--glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .ticker-track { display: flex; width: max-content; animation: marquee 32s linear infinite; }
-.ticker span { padding: 0 34px; font: 800 1rem 'Orbitron', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px var(--line-2); white-space: nowrap; }
-.ticker span:nth-child(3n+1) { color: var(--neon); -webkit-text-stroke: 0; text-shadow: 0 0 14px var(--neon-glow); }
+.ticker span { padding: 0 34px; font: 800 1rem 'Orbitron', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px var(--dim); white-space: nowrap; }
+.ticker span:nth-child(3n+1) { color: var(--neon-text); -webkit-text-stroke: 0; text-shadow: 0 0 14px var(--neon-glow); }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 /* ---------- CHAPTER PANELS ---------- */
