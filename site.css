@@ -144,7 +144,7 @@ html:not(.booting) .boot { clip-path: inset(0 0 100% 0); visibility: hidden; }
 .btn:hover i.fa-arrow-right { transform: translateX(4px); }
 
 main { position: relative; z-index: 2; }
-.chapter { position: relative; min-height: 120vh; display: flex; align-items: center; padding: 120px clamp(20px, 6vw, 96px); }
+.chapter { position: relative; min-height: 120vh; display: flex; align-items: center; padding: 120px clamp(20px, 6vw, 96px); overflow-x: clip; }
 .chapter[data-side="right"] { justify-content: flex-end; }
 
 /* ---------- HERO ---------- */
