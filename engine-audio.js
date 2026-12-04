@@ -81,7 +81,7 @@ class VelonixEngine extends AudioWorkletProcessor {
       a *= 0.42 + 0.58 * load;
       if (load < 0.1 && rpm > p.idle * 1.7) {               // overrun: misfires and the odd burble pop
         if (Math.random() < 0.1) a *= 0.12;
-        if (Math.random() < p.burble * 0.035 && this.pops.length < 8) this.pops.push({ t: 0, a: 0.12 + Math.random() * 0.25 });
+        if (Math.random() < p.burble * 0.035 && this.pops.length < 8) this.pops.push({ t: 0, a: (0.12 + Math.random() * 0.25) * (p.popAmp || 1) });   // popAmp: how hard it crackles
         // anti-lag: fuel dumped into the hot exhaust goes off as hard bangs and keeps the turbo spinning
         if (p.antilag && rpm > p.idle * 2.2 && Math.random() < 0.06 * p.antilag && this.pops.length < 8) this.pops.push({ t: 0, a: 0.75 + Math.random() * 0.6 });
       }
@@ -155,7 +155,7 @@ class VelonixEngine extends AudioWorkletProcessor {
         let note = 0;
         for (let h = 1; h <= 5; h++) {
           const fade = clamp((sr * 0.44 - firingHz * h) / (sr * 0.12), 0, 1);
-          note += Math.sin(phase * h + h * 0.16) * fade / (h * (1.2 + h * 0.16));
+          note += Math.sin(phase * h + h * 0.16) * fade / (h * (1.2 + h * 0.16)) * (p.harm ? p.harm[h - 1] : 1);   // harm: each engine's tonal balance
         }
         const bank = Math.sin(phase * 0.5) * (p.banks ? 0.19 : 0.07);
         extra += (note * (0.24 + 0.2 * load) + bank) * (ign ? 1 : 0.15);
@@ -245,6 +245,14 @@ registerProcessor('velonix-engine', VelonixEngine);
     boxer4t:  { kind: 'combustion', cyl: 4, offsets: [0, 0.3, 0, 0.3], banks: [0, 1, 0, 1], pipes: [2.3, 3.0], fb: 0.52, damp: 0.38, width: 0.12, noise: 0.45, lope: 0.22, intake: 0.9, intakeMul: 1.6, turbo: 1, turboHz: [2000, 6800], antilag: 1, whine: 13, burble: 1.4, rasp: 0.6, gain: 0.5, lp: [800, 5200] },
     // twin-rotor: each rotor fires every turn with a sharp port-timed pulse; lumpy idle, angry high-rev rasp
     rotary:   { kind: 'combustion', cyl: 2, cycle: 1, pipes: [1.3], fb: 0.55, damp: 0.26, width: 0.045, noise: 0.7, lope: 0.6, miss: 0.2, intake: 1.2, intakeMul: 2.4, burble: 2.4, rasp: 1.0, gain: 0.3, lp: [1300, 8500] },
+    // naturally aspirated V12 with short equal-length headers: a clean, rising shriek weighted to the upper orders
+    v12na:    { kind: 'combustion', cyl: 12, pipes: [1.6, 1.75], fb: 0.4, damp: 0.3, width: 0.06, noise: 0.17, lope: 0.02, intake: 1.4, intakeMul: 2.2, harm: [0.55, 1.0, 1.3, 1.15, 0.9], burble: 0.6, rasp: 1.1, gain: 0.32, lp: [1400, 9500] },
+    // hot-V twin-turbo V8: cross-plane thunder, a hint of turbo, and a lot of crackle on the overrun
+    v8hotv:   { kind: 'combustion', cyl: 8, banks: CROSS_PLANE, pipes: [4.3, 5.0], fb: 0.57, damp: 0.46, width: 0.12, noise: 0.4, lope: 0.36, popAmp: 2.6, intake: 0.6, intakeMul: 1, turbo: 1, turboHz: [1500, 5000], harm: [1.4, 1.0, 0.7, 0.5, 0.4], burble: 2.6, rasp: 0.3, gain: 0.56, lp: [520, 3400] },
+    // high-revving straight-six: smooth, metallic and rising, no turbo
+    i6na:     { kind: 'combustion', cyl: 6, pipes: [2.35], fb: 0.46, damp: 0.34, width: 0.08, noise: 0.26, lope: 0.03, intake: 1.3, intakeMul: 2.0, harm: [0.7, 1.1, 1.0, 0.8, 0.6], burble: 0.6, rasp: 0.75, gain: 0.38, lp: [1100, 7500] },
+    // off-roader V8 with short side-exit pipes: loud, deep, lumpy and crackly
+    v8side:   { kind: 'combustion', cyl: 8, banks: CROSS_PLANE, pipes: [3.0, 3.3], fb: 0.6, damp: 0.5, width: 0.14, noise: 0.5, lope: 0.4, intake: 0.5, intakeMul: 1, turbo: 1, turboHz: [1300, 4200], harm: [1.5, 1.0, 0.6, 0.4, 0.3], popAmp: 2.2, burble: 2.2, rasp: 0.15, gain: 0.6, lp: [500, 3000] },
     electric: { kind: 'electric', gain: 0.6, rasp: 0.3, lp: [3000, 9000] },
     core:     { kind: 'core', gain: 0.6, rasp: 0.2, lp: [1500, 6000] }
   };
@@ -259,8 +267,12 @@ registerProcessor('velonix-engine', VelonixEngine);
     raijin:   { label: 'Twin-turbo I6',   sound: 'i6tt',    idle: 900,  limit: 8000,  max: 9000,  step: 1000, up: 3.0, roadKph: 315 },
     stallion: { label: 'Big-block V8',    sound: 'v8na',    idle: 700,  limit: 6800,  max: 8000,  step: 1000, up: 2.3, crank: 0.8, roadKph: 295 },
     zenith:   { label: 'Hybrid V10',      sound: 'v10',     idle: 1100, limit: 9800,  max: 11000, step: 1000, up: 3.8, roadKph: 365 },
-    kestrel:  { label: 'Turbo boxer-4, anti-lag', sound: 'boxer4t', idle: 950, limit: 7800, max: 9000, step: 1000, up: 3.2, crank: 0.6, roadKph: 230 },
+    kestrel:  { label: 'Anti-lag boxer-4', sound: 'boxer4t', idle: 950, limit: 7800, max: 9000, step: 1000, up: 3.2, crank: 0.6, roadKph: 230 },
     kitsune:  { label: 'Twin-rotor',      sound: 'rotary',  idle: 1000, limit: 9500,  max: 11000, step: 1000, up: 3.9, crank: 0.5, flare: 1.9, roadKph: 280 },
+    vesuvio:  { label: 'Atmo V12', sound: 'v12na', idle: 1000, limit: 9500, max: 11000, step: 1000, up: 3.7, roadKph: 340 },
+    ostwind:  { label: 'Hot-V V8', sound: 'v8hotv', idle: 800, limit: 7200, max: 8000, step: 1000, up: 2.7, crank: 0.7, roadKph: 318 },
+    falke:    { label: 'Straight-six', sound: 'i6na', idle: 850, limit: 8400, max: 9000, step: 1000, up: 3.1, roadKph: 305 },
+    basalt:   { label: 'Side-exit V8', sound: 'v8side', idle: 650, limit: 6500, max: 7000, step: 1000, up: 2.1, crank: 0.8, roadKph: 220 },
     titan:    { label: 'Inline-4',        sound: 'i4',      idle: 1300, limit: 13000, max: 14000, step: 2000, up: 4.6, crank: 0.4, roadKph: 303 }
   };
   // The Lab's alternative power cores

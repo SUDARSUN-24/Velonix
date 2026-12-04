@@ -24,6 +24,10 @@
     zenith:   { name: 'Zenith LM',          short: 'Zenith',   type: 'car',   eyebrow: 'Le Mans Hypercar',    price: 1850000, hp: 1050, zero: 2.3, top: 367 },
     kestrel:  { name: 'Kestrel WRX-R',      short: 'Kestrel',  type: 'car',   eyebrow: 'Gravel Rally Hatch',  price: 90000, hp: 410, zero: 3.1, top: 229 },
     kitsune:  { name: 'Kitsune 20B',        short: 'Kitsune',  type: 'car',   eyebrow: 'Rotary Drift Coupe',  price: 108000, hp: 520, zero: 3.3, top: 279 },
+    vesuvio:  { name: 'Vesuvio V12',        short: 'Vesuvio',  type: 'car',   eyebrow: 'Italian V12 Berlinetta', price: 320000, hp: 800, zero: 2.9, top: 340 },
+    ostwind:  { name: 'Ostwind GT',         short: 'Ostwind',  type: 'car',   eyebrow: 'German Grand Tourer', price: 180000, hp: 730, zero: 3.2, top: 316 },
+    falke:    { name: 'Falke ST6',          short: 'Falke',    type: 'car',   eyebrow: 'German Sports Saloon', price: 133000, hp: 620, zero: 3.4, top: 305 },
+    basalt:   { name: 'Basalt 4x4',         short: 'Basalt',   type: 'car',   eyebrow: 'Luxury Off-Roader',   price: 178000, hp: 585, zero: 4.5, top: 220 },
     behemoth: { name: 'Cyberdyne Behemoth', short: 'Behemoth', type: 'car',   eyebrow: 'Performance SUV',     price: 110000, hp: 625, zero: 4.1, top: 250 },
     hauler:   { name: 'Cyber Hauler',       short: 'Hauler',   type: 'truck', eyebrow: 'Long-Haul Tractor',   price: 150000, hp: 650, zero: 0,   top: 120 },
     titan:    { name: 'Titan Edge Bike',    short: 'Titan',    type: 'bike',  eyebrow: 'Superbike',           price: 45000,  hp: 210, zero: 3.1, top: 303 }

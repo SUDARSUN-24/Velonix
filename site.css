@@ -295,8 +295,9 @@ html[data-theme="light"] .engine { --amber: #d98200; --red: #d81b45; --ok: #0f9d
 .en-actions button:active, .en-actions button.on { transform: scale(.96); border-color: var(--neon); background: rgba(188,19,254,.18); box-shadow: 0 0 18px var(--neon-glow); }
 .en-actions [data-en-act="burnout"].on i { color: var(--amber); animation: shiftBlink .2s steps(1) infinite; }
 .en-actions kbd { position: absolute; top: 4px; right: 6px; font: 700 .5rem 'Orbitron', sans-serif; color: var(--dim); opacity: .7; }
-.en-models { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
-.en-models button { padding: 6px 11px; border-radius: 7px; border: 1px solid var(--line-2); font-weight: 600; font-size: .88rem; color: var(--dim); transition: border-color .25s, color .25s, background .25s; }
+/* fourteen vehicles: an even grid instead of ragged wrapped rows */
+.en-models { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 5px; margin-top: 12px; }
+.en-models button { padding: 5px 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 7px; border: 1px solid var(--line-2); font-weight: 600; font-size: .88rem; color: var(--dim); transition: border-color .25s, color .25s, background .25s; }
 .en-models button:hover { border-color: var(--neon); color: var(--text); }
 .en-models button.on { color: #fff; background: var(--neon); border-color: var(--neon); }
 
@@ -395,8 +396,8 @@ html.go .intro { animation: introIn .9s var(--ease) forwards; animation-delay: v
   .readouts b { font-size: 1.2rem; }
   .rev-btn { margin-top: 12px; }
   .en-actions kbd { display: none; }
-  .en-models { gap: 4px; }
-  .en-models button { padding: 5px 7px; font-size: .8rem; }
+  .en-models { gap: 4px; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+  .en-models button { padding: 5px 4px; font-size: .8rem; }
   .panel .num { font-size: 4rem; top: -38px; }
   .footer-bottom { flex-direction: column; }
 }

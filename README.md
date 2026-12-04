@@ -36,8 +36,8 @@ This project demonstrates front-end development, UI/UX design, and 3D rendering 
 
 - 🎨 Real-time vehicle customization
 - 🚘 Multiple vehicle types (cars, bikes, trucks, and SUVs)
-- 🏁 Ten vehicles, including five special editions: **Raijin GT-R** (twin-turbo JDM legend), **Stallion 427** (fastback muscle car with hood scoop and racing stripes), **Zenith LM** (Le Mans-style hypercar with a shark fin), **Kestrel WRX-R** (gravel rally hatch with a light pod, roof scoop and mud flaps) and **Kitsune 20B** (rotary drift coupe). They are original designs, each with its own launch spec
-- 🔊 A different synthesised engine for every vehicle: twin-turbo V8, V12, supercharged V8, diesel, straight-six, big-block V8, V10 with a race gearbox whine, a turbo boxer-four with anti-lag bangs, a twin-rotor rotary and a superbike four
+- 🏁 Fourteen vehicles, including nine special editions: **Raijin GT-R** (twin-turbo JDM legend), **Stallion 427** (fastback muscle car with hood scoop and racing stripes), **Zenith LM** (Le Mans-style hypercar with a shark fin), **Kestrel WRX-R** (gravel rally hatch with a light pod, roof scoop and mud flaps) **Kitsune 20B** (rotary drift coupe), **Vesuvio V12** (Italian V12 berlinetta), **Ostwind GT** (German grand tourer), **Falke ST6** (German sports saloon) and **Basalt 4x4** (luxury off-roader with side pipes and a spare wheel). They are original designs inspired by famous car types, with no real brand names or logos, each with its own launch spec
+- 🔊 A different synthesised engine for every vehicle: twin-turbo V8, V12, supercharged V8, diesel, straight-six, big-block V8, V10 with a race gearbox whine, a turbo boxer-four with anti-lag bangs, a twin-rotor rotary, a screaming naturally aspirated V12, a crackling hot-V V8, a high-revving straight-six, a side-exit off-roader V8 and a superbike four
 - 💰 Dynamic pricing system
 - 📊 Live performance stats (speed, acceleration, handling)
 - 🛰️ Live 3D home page: drag to rotate, switch models, scroll-driven camera

@@ -46,6 +46,18 @@ const carModels = [
     { id: 'kitsune', name: 'Kitsune 20B', type: 'car', price: 79950, speed: 88, acc: 90, handling: 97, icon: 'fa-fire', special: true,
       eyebrow: 'Rotary Drift Coupe', tagline: 'Twin-rotor screamer, wide arches, ducktail wing', hp: 520, zero: 3.3, vmax: 280,
       spec: { paint: 'red', roof: 'black', livery: 'twinW', wheel: 'star', wsize: 's1', wfinish: 'bicolor', caliper: 'gold', trim: 'shadow', grille: 'black', aero: 'wing', mirrors: 'carbon', underglow: 'red', headlights: 'laser', tint: 't3', upholstery: 'black', inlay: 'carbon', ambient: 'purple', exhaust: 'sport' } },
+    { id: 'vesuvio', name: 'Vesuvio V12', type: 'car', price: 299250, speed: 98, acc: 96, handling: 95, icon: 'fa-fire-flame-curved', special: true,
+      eyebrow: 'Italian V12 Berlinetta', tagline: 'Front-mid V12 to 9,500 rpm, long bonnet, quad round taillights', hp: 800, zero: 2.9, vmax: 340,
+      spec: { paint: 'rred', wheel: 'star', wsize: 's1', wfinish: 'black', caliper: 'gold', trim: 'shadow', grille: 'black', aero: 'lip', mirrors: 'black', headlights: 'laser', tint: 't2', upholstery: 'cognac', inlay: 'carbon', exhaust: 'sport' } },
+    { id: 'ostwind', name: 'Ostwind GT', type: 'car', price: 149300, speed: 93, acc: 92, handling: 94, icon: 'fa-wind', special: true,
+      eyebrow: 'German Grand Tourer', tagline: 'Hot-V twin-turbo V8, long bonnet, vertical-slat grille', hp: 730, zero: 3.2, vmax: 318,
+      spec: { paint: 'mgreen', roof: 'carbon', wheel: 'multi', wsize: 's1', wfinish: 'black', caliper: 'gold', trim: 'shadow', grille: 'black', aero: 'wing', mirrors: 'carbon', headlights: 'laser', tint: 't2', upholstery: 'black', inlay: 'carbon', ambient: 'blue', exhaust: 'sport' } },
+    { id: 'falke', name: 'Falke ST6', type: 'car', price: 109250, speed: 90, acc: 89, handling: 92, icon: 'fa-feather-pointed', special: true,
+      eyebrow: 'German Sports Saloon', tagline: 'High-rev straight-six, twin-kidney grille, four doors', hp: 620, zero: 3.4, vmax: 305,
+      spec: { paint: 'green', roof: 'carbon', wheel: 'double', wsize: 's1', wfinish: 'gunmetal', caliper: 'blue', trim: 'shadow', grille: 'black', aero: 'lip', mirrors: 'carbon', headlights: 'laser', tint: 't1', upholstery: 'cognac', inlay: 'carbon', ambient: 'blue', exhaust: 'sport' } },
+    { id: 'basalt', name: 'Basalt 4x4', type: 'car', price: 159700, speed: 70, acc: 72, handling: 80, icon: 'fa-mountain-sun', special: true,
+      eyebrow: 'Luxury Off-Roader', tagline: 'Side-exit twin-turbo V8, spare wheel on the tailgate, box body', hp: 585, zero: 4.5, vmax: 220,
+      spec: { paint: 'mwhite', wheel: 'star', wsize: 's1', wfinish: 'black', caliper: 'red', trim: 'shadow', grille: 'black', aero: 'none', mirrors: 'black', headlights: 'led', tint: 't3', upholstery: 'cognac', inlay: 'carbon', exhaust: 'sport' } },
     { id: 'behemoth', name: 'Cyberdyne Behemoth', type: 'car', price: 110000, speed: 65, acc: 60, handling: 90, icon: 'fa-truck-monster',
       eyebrow: 'Performance SUV', tagline: 'Five seats, all-wheel drive, 22" wheels', hp: 625, zero: 4.1, vmax: 250 },
     { id: 'hauler', name: 'Cyber Hauler', type: 'truck', price: 150000, speed: 60, acc: 40, handling: 70, icon: 'fa-trailer',
@@ -78,6 +90,7 @@ const PAINTS = [
     { id: 'white',  name: 'Glacier White',        hex: '#eceeee', finish: 'solid',      price: 0 },
     { id: 'yellow', name: 'Racing Yellow',        hex: '#f0bd00', finish: 'solid',      price: 1500 },
     { id: 'orange', name: 'Inferno Orange',       hex: '#e2521a', finish: 'solid',      price: 1500 },
+    { id: 'rred',   name: 'Racing Red',           hex: '#c8102e', finish: 'solid',      price: 2500 },
     { id: 'black',  name: 'Obsidian Black',       hex: '#08090b', finish: 'metallic',   price: 900 },
     { id: 'grey',   name: 'Shadow Grey',          hex: '#555a5f', finish: 'metallic',   price: 900 },
     { id: 'silver', name: 'Lunar Silver',         hex: '#b4b8bc', finish: 'metallic',   price: 900 },
@@ -87,6 +100,7 @@ const PAINTS = [
     { id: 'purple', name: 'Velonix Neon Purple',  hex: '#6c17c4', finish: 'metallic',   price: 2000 },
     { id: 'mgrey',  name: 'Matte Graphite',       hex: '#3b3e42', finish: 'matte',      price: 4500 },
     { id: 'mblue',  name: 'Matte Midnight',       hex: '#1a2742', finish: 'matte',      price: 4500 },
+    { id: 'mgreen', name: 'Matte Forest Green',   hex: '#2c4a33', finish: 'matte',      price: 4500 },
     { id: 'mwhite', name: 'Matte Pearl',          hex: '#d3d3cd', finish: 'matte',      price: 4500 },
     { id: 'gold',   name: 'Pure Gold',            hex: '#d6a62a', finish: 'chrome',     price: 10000 },
     { id: 'holo',   name: 'Holo Spectrum',        hex: '#a3abc0', finish: 'iridescent', price: 12000 },
@@ -1326,6 +1340,74 @@ const CAR_PRESETS = {
         exhaust: { y: 0.27, zs: [0.12], r: 0.055, center: true }, mirrorX: 0.66, gill: true,
         seats: { front: -0.2, rear: null, frontScale: 0.95 }, engine: 'front', antenna: false
     },
+    // Italian V12 berlinetta: long low bonnet, cabin pushed back, fastback to a short tail, quad round lamps
+    vesuvio: {
+        kind: 'coupe', badge: 'VESUVIO', L: 4.66, W: 1.97, wheelbase: 2.72, frontOH: 1.0, track: 1.68, tireR: 0.35, tireW: 0.29, rimInch: 20,
+        plan:   [[0,0.78],[0.05,0.93],[0.12,0.99],[0.2,1.0],[0.34,0.95],[0.5,0.93],[0.66,0.98],[0.78,1.0],[0.92,0.98],[1,0.9]],
+        top:    [[0,0.5],[0.05,0.6],[0.18,0.72],[0.32,0.82],[0.45,0.88],[0.75,0.94],[0.92,0.93],[1,0.88]],
+        bottom: [[0,0.22],[0.05,0.14],[0.5,0.12],[0.9,0.14],[1,0.32]],
+        nTop: 3.4, nBot: 4.8, rF: 0.22, rR: 0.12, belt: 0.82, flare: [0.04, 0.07], endH: 0.42,
+        cab: [0.38, 0.52, 0.64, 0.88], roof: [[0.38,0.98],[0.52,1.18],[0.57,1.2],[0.64,1.18],[0.76,1.07],[0.88,0.95]],
+        wsCurve: 1.4, rearCurve: 1.5, tumble: 0.5, rc: 0.08, crown: 0.03,
+        doors: [{ x0: 0.6, x1: -0.66 }], doorType: 'swing',
+        side: [{ x0: 0.56, x1: -0.55, kind: 'glass', door: 0 }, { x0: -0.55, x1: -0.63, kind: 'pillar' }, { x0: -0.63, x1: -1.05, kind: 'glass' }],
+        thSill: -0.4, hoodU0: 0.06, trunkU1: 0.97, hoodInset: 0.07,
+        grille: { y: 0.36, z: 0, w: 0.9, h: 0.13, single: true }, head: { y: 0.47, z: 0.64, w: 0.46, h: 0.11, kind: 'hyper' },
+        tail: { y: 0.8, z: 0.55, w: 0.42, h: 0.2, kind: 'quad' }, intake: { y: 0.24, w: 1.7, h: 0.26, kind: 'hyper' },
+        exhaust: { y: 0.3, zs: [0.42, 0.55], r: 0.05 }, mirrorX: 0.52, gill: true,
+        seats: { front: -0.3, rear: null, frontScale: 0.95 }, engine: 'front', antenna: false
+    },
+    // German grand tourer: very long bonnet, cabin far back over the rear axle, tall vertical-slat grille
+    ostwind: {
+        kind: 'coupe', badge: 'OSTWIND GT', L: 4.55, W: 1.94, wheelbase: 2.63, frontOH: 0.95, track: 1.66, tireR: 0.35, tireW: 0.285, rimInch: 20,
+        plan:   [[0,0.8],[0.04,0.93],[0.11,0.99],[0.2,1.0],[0.34,0.96],[0.5,0.94],[0.66,0.98],[0.78,1.0],[0.92,0.98],[1,0.9]],
+        top:    [[0,0.58],[0.04,0.68],[0.16,0.79],[0.3,0.88],[0.45,0.92],[0.78,0.97],[0.93,0.97],[1,0.92]],
+        bottom: [[0,0.27],[0.04,0.17],[0.12,0.14],[0.5,0.13],[0.86,0.14],[0.95,0.24],[1,0.4]],
+        nTop: 3.8, nBot: 5, rF: 0.2, rR: 0.16, belt: 0.86, flare: [0.035, 0.06], endH: 0.42,
+        cab: [0.42, 0.56, 0.68, 0.9], roof: [[0.42,1.02],[0.56,1.24],[0.6,1.255],[0.68,1.23],[0.8,1.1],[0.9,0.99]],
+        wsCurve: 1.45, rearCurve: 1.5, tumble: 0.45, rc: 0.08, crown: 0.03,
+        doors: [{ x0: 0.42, x1: -0.66 }], doorType: 'swing',
+        side: [{ x0: 0.38, x1: -0.6, kind: 'glass', door: 0 }, { x0: -0.6, x1: -0.68, kind: 'pillar' }, { x0: -0.68, x1: -1.1, kind: 'glass' }],
+        thSill: -0.42, hoodU0: 0.06, trunkU1: 0.97, hoodInset: 0.07,
+        grille: { y: 0.42, z: 0, w: 0.58, h: 0.26, single: true }, head: { y: 0.56, z: 0.62, w: 0.44, h: 0.13, kind: 'coupe' },
+        tail: { y: 0.86, z: 0.55, w: 0.5, h: 0.08, kind: 'hyper' }, intake: { y: 0.26, w: 1.6, h: 0.3, kind: 'hyper' },
+        exhaust: { y: 0.29, zs: [0.36, 0.48], r: 0.05 }, mirrorX: 0.36, gill: true,
+        seats: { front: -0.34, rear: null, frontScale: 0.95 }, engine: 'front', antenna: false
+    },
+    // German sports saloon: four doors, upright twin-kidney grille, long roof to a short boot
+    falke: {
+        kind: 'coupe', badge: 'FALKE ST6', L: 4.98, W: 1.9, wheelbase: 2.98, frontOH: 0.86, track: 1.62, tireR: 0.35, tireW: 0.275, rimInch: 20,
+        plan:   [[0,0.84],[0.04,0.95],[0.1,0.99],[0.2,1.0],[0.45,0.98],[0.78,1.0],[0.92,0.98],[1,0.9]],
+        top:    [[0,0.66],[0.04,0.76],[0.15,0.86],[0.28,0.94],[0.42,0.98],[0.8,1.01],[0.93,1.0],[1,0.95]],
+        bottom: [[0,0.3],[0.04,0.2],[0.12,0.16],[0.5,0.15],[0.86,0.16],[0.95,0.26],[1,0.4]],
+        nTop: 4.6, nBot: 5.2, rF: 0.18, rR: 0.12, belt: 0.88, flare: [0.04, 0.05], endH: 0.38,
+        cab: [0.29, 0.43, 0.7, 0.86], roof: [[0.29,1.17],[0.43,1.41],[0.5,1.435],[0.7,1.41],[0.79,1.3],[0.86,1.12]],
+        wsCurve: 1.5, rearCurve: 1.3, tumble: 0.36, rc: 0.07, crown: 0.035,
+        doors: [{ x0: 1.06, x1: -0.02 }, { x0: -0.06, x1: -0.96 }], doorType: 'swing',
+        side: [{ x0: 1.02, x1: 0.04, kind: 'glass', door: 0 }, { x0: 0.04, x1: -0.08, kind: 'pillar' }, { x0: -0.08, x1: -0.9, kind: 'glass', door: 1 }, { x0: -0.9, x1: -1.0, kind: 'pillar' }, { x0: -1.0, x1: -1.42, kind: 'glass' }],
+        thSill: -0.43, hoodU0: 0.06, trunkU1: 0.97, hoodInset: 0.07,
+        grille: { y: 0.53, z: 0.15, w: 0.22, h: 0.22 }, head: { y: 0.62, z: 0.6, w: 0.44, h: 0.14, kind: 'coupe' },
+        tail: { y: 0.88, z: 0.6, w: 0.42, h: 0.14, kind: 'coupe' }, intake: { y: 0.32, w: 1.6, h: 0.32, kind: 'coupe' },
+        exhaust: { y: 0.3, zs: [0.5, 0.62], r: 0.048 }, mirrorX: 0.98, gill: true,
+        seats: { front: 0.05, rear: -0.82, rearScale: 1 }, engine: 'front', antenna: true
+    },
+    // Luxury off-roader: a box on big tyres, upright screen, round lamps, side pipes, spare wheel on the tailgate
+    basalt: {
+        kind: 'suv', badge: 'BASALT', L: 4.82, W: 1.98, wheelbase: 2.89, frontOH: 0.82, track: 1.66, tireR: 0.42, tireW: 0.3, rimInch: 20,
+        plan:   [[0,0.92],[0.02,0.98],[0.06,1.0],[0.94,1.0],[0.98,0.98],[1,0.94]],
+        top:    [[0,0.98],[0.03,1.05],[0.1,1.08],[0.27,1.1],[0.35,1.12],[0.9,1.14],[0.97,1.13],[1,1.1]],
+        bottom: [[0,0.5],[0.04,0.36],[0.12,0.3],[0.5,0.29],[0.88,0.3],[0.96,0.38],[1,0.52]],
+        nTop: 9, nBot: 8, rF: 0.08, rR: 0.06, belt: 0.92, flare: [0.05, 0.05], endH: 0.25,
+        cab: [0.3, 0.36, 0.96, 0.995], roof: [[0.3,1.86],[0.36,1.94],[0.6,1.95],[0.96,1.94],[0.995,1.86]],
+        wsCurve: 1.1, rearCurve: 1.0, tumble: 0.12, rc: 0.05, crown: 0.02,
+        doors: [{ x0: 1.0, x1: -0.02 }, { x0: -0.06, x1: -0.88 }], doorType: 'swing',
+        side: [{ x0: 0.96, x1: 0.04, kind: 'glass', door: 0 }, { x0: 0.04, x1: -0.08, kind: 'pillar' }, { x0: -0.08, x1: -0.84, kind: 'glass', door: 1 }, { x0: -0.84, x1: -0.98, kind: 'pillar' }, { x0: -0.98, x1: -2.1, kind: 'glass' }],
+        thSill: -0.45, hoodU0: 0.04, trunkU1: 1.0, hoodInset: 0.05, hatch: true, tailgateTheta: 0.05,
+        grille: { y: 0.84, z: 0, w: 0.86, h: 0.26, single: true }, head: { y: 0.88, z: 0.66, w: 0.3, h: 0.24, kind: 'round' },
+        tail: { y: 1.0, z: 0.76, w: 0.3, h: 0.14, kind: 'coupe' }, intake: { y: 0.55, w: 1.5, h: 0.22, kind: 'coupe' },
+        exhaust: { y: 0.4, zs: [0], r: 0.05, side: true }, spare: { y: 1.12 }, mirrorX: 0.9, gill: false,
+        seats: { front: 0.22, rear: -0.7, rearScale: 1 }, engine: 'front', antenna: true
+    },
     behemoth: {
         kind: 'suv', L: 5.0, W: 2.02, wheelbase: 2.98, frontOH: 0.95, track: 1.68, tireR: 0.4, tireW: 0.29, rimInch: 21,
         plan:   [[0,0.85],[0.03,0.95],[0.09,0.985],[0.19,1.0],[0.45,0.99],[0.78,1.0],[0.93,0.99],[1,0.93]],
@@ -1616,7 +1698,8 @@ function buildCar(P) {
 
     // ---- front: grille, headlights, intakes, splitter
     V.headMats = {};
-    const front = (y, z) => hit([body], new THREE.Vector3(xF + 1, y, z), new THREE.Vector3(-1, 0, 0));
+    // rays dead on the centreline can slip through the seam at the tip of the nose: nudge and retry
+    const front = (y, z) => hit([body], new THREE.Vector3(xF + 1, y, z), new THREE.Vector3(-1, 0, 0)) || hit([body], new THREE.Vector3(xF + 1, y + 0.002, z + 0.003), new THREE.Vector3(-1, 0, 0));
     if (P.grille) {
         V.grilleFrames = [];
         const gr = P.grille;
@@ -1745,7 +1828,20 @@ function buildCar(P) {
     V.exhausts = [];
     {
         const ex = P.exhaust;
-        const zs = ex.center ? [ex.zs[0], -ex.zs[0]] : [...ex.zs, ...ex.zs.map(z => -z)];
+        // side exits: twin pipes poking out under each sill, just ahead of the rear wheels
+        if (ex.side) for (const side of [1, -1]) for (const dx of [0, 0.13]) {
+            const x = axles[1].x + archR + 0.12 + dx;
+            const h0 = hit([body], new THREE.Vector3(x, ex.y + 0.08, side * 3), new THREE.Vector3(0, 0, -side));
+            const zEdge = h0 ? Math.abs(h0.point.z) : W2 - 0.04;
+            const tg = new THREE.Group();
+            tg.add(mesh(new THREE.CylinderGeometry(ex.r, ex.r, 0.3, 28, 1, true).rotateZ(Math.PI / 2), M.exhaust, { shadow: false }));
+            tg.add(mesh(new THREE.TorusGeometry(ex.r, 0.006, 8, 28).rotateY(Math.PI / 2), M.exhaust, { pos: [-0.15, 0, 0], shadow: false }));
+            tg.add(mesh(new THREE.CircleGeometry(ex.r * 0.95, 24).rotateY(-Math.PI / 2), M.gap, { pos: [-0.12, 0, 0], shadow: false }));
+            tg.rotation.y = side * Math.PI / 2;           // open end faces outward
+            tg.position.set(x, ex.y, side * (zEdge - 0.1));
+            V.group.add(tg); V.exhausts.push(tg);
+        }
+        const zs = ex.side ? [] : ex.center ? [ex.zs[0], -ex.zs[0]] : [...ex.zs, ...ex.zs.map(z => -z)];
         for (const z of zs) {
             const h0 = back(ex.y, z);
             const xr = h0 ? h0.point.x : -xF + 0.05;
@@ -1755,6 +1851,24 @@ function buildCar(P) {
             tg.add(mesh(new THREE.CircleGeometry(ex.r * 0.95, 24).rotateY(-Math.PI / 2), M.gap, { pos: [-0.02, 0, 0], shadow: false }));
             tg.position.set(xr + 0.035, ex.y, z);
             V.group.add(tg); V.exhausts.push(tg);
+        }
+    }
+
+    // spare wheel on the tailgate under a body-colour cover, off-roader style
+    if (P.spare && V.trunkMesh) {
+        V.group.updateMatrixWorld(true);
+        const backs = [body]; V.parts.trunk.pivot.traverse(o => { if (o.isMesh) backs.push(o); });
+        const yc = P.spare.y, hs = hit(backs, new THREE.Vector3(-xF - 2, yc, 0.003), new THREE.Vector3(1, 0, 0));
+        if (hs) {
+            const R = P.tireR * 0.92, T = P.tireW * 0.9, sp = new THREE.Group();
+            const rubber = std({ color: '#121214', roughness: 0.92 });
+            sp.add(mesh(new THREE.TorusGeometry(R - T * 0.32, T * 0.4, 18, 48).rotateY(Math.PI / 2), rubber));
+            sp.add(mesh(new THREE.CylinderGeometry(R - T * 0.05, R - T * 0.05, T * 0.8, 48).rotateZ(Math.PI / 2), M.paint));
+            sp.add(mesh(new THREE.TorusGeometry(R - T * 0.07, 0.012, 8, 48).rotateY(Math.PI / 2), M.trim, { pos: [-T * 0.4, 0, 0] }));
+            sp.add(mesh(new THREE.CircleGeometry(R * 0.34, 40).rotateY(-Math.PI / 2), M.black, { pos: [-T * 0.41, 0, 0] }));
+            sp.add(mesh(new THREE.CircleGeometry(R * 0.22, 40).rotateY(-Math.PI / 2), decalMat(TEX.logo, { rough: 0.2 }), { pos: [-T * 0.415, 0, 0], shadow: false }));
+            sp.position.set(hs.point.x - T * 0.42 - 0.03, yc, 0);
+            V.group.add(sp); attach(V.parts.trunk.pivot, sp); sp.traverse(o => { if (o.isMesh) o.userData.part = 'trunk'; });
         }
     }
 
