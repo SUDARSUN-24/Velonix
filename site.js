@@ -6,7 +6,9 @@
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isMobile = () => innerWidth <= 760;
+  // phones, and tablets held upright, stack the copy above the vehicle (matches site.css)
+  const stacked = matchMedia('(max-width: 760px), (max-width: 1100px) and (orientation: portrait)');
+  const isMobile = () => stacked.matches;
   const fmt = n => '$' + Math.round(n).toLocaleString('en-US');
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -35,17 +37,18 @@
   const ORDER = Object.keys(MODELS);
 
   // Camera goals per section (see driveShowroom in customize.html). x/y slide the vehicle across the screen.
+  // span = share of the screen width beside the chapter's text that the vehicle is framed into
   const PRESETS = {
-    hero:   { az: 0.85, el: 0.23, dist: 1.0,  ty: 0, x: 0.19, y: 0.03, drift: 0.1 },
-    about:  { az: 1.2,  el: 0.24, dist: 1.1,  ty: 0, x: 0.2,  y: 0,    drift: 0.05 },
-    engine: { az: 0.5,  el: 0.07, dist: 1.2,  ty: 0, x: -0.2, y: 0.02, drift: 0.03 },
-    lab:    { az: -2.3, el: 0.2,  dist: 1.15, ty: 0, x: 0.26, y: 0,    drift: 0.08 }
+    hero:   { az: 0.85, el: 0.23, dist: 1.14, ty: 0, x: 0.23, y: 0.08, span: 0.55, drift: 0.1 },
+    about:  { az: 1.2,  el: 0.24, dist: 1.08, ty: 0, x: 0.2,  y: 0,    span: 0.6,  drift: 0.05 },
+    engine: { az: 0.5,  el: 0.07, dist: 1.22, ty: 0, x: -0.21, y: 0.02, span: 0.58, drift: 0.03 },
+    lab:    { az: -2.3, el: 0.2,  dist: 1.1,  ty: 0, x: 0.26, y: 0,    span: 0.5,  drift: 0.08 }
   };
   const MOBILE = {
-    hero: { x: 0, y: 0.15 },
-    about: { x: 0, y: -0.2 }, engine: { x: 0, y: -0.3, dist: 1.6 }, lab: { x: 0, y: -0.22 }
+    hero: { x: 0, y: 0.15, dist: 1, span: 1 },
+    about: { x: 0, y: -0.2, dist: 1.1, span: 1 }, engine: { x: 0, y: -0.3, dist: 1.6, span: 1 }, lab: { x: 0, y: -0.22, dist: 1.15, span: 1 }
   };
-  const TYPE_DIST = { bike: 1.3 };  // the bike's fit radius is tall for its length, so pull back a little
+  const TYPE_DIST = { bike: 1.3, truck: 1.12 };  // the bike's fit radius is tall for its length, the truck's cab is tall: pull back a little
   const RAIL_MS = 9000;
 
   let V = null;               // studio API once ready
@@ -145,6 +148,13 @@
   function applyChapter(name) {
     if (!V) return;
     const p = Object.assign({}, PRESETS[name], isMobile() ? MOBILE[name] : null);
+    // beside a chapter panel, frame the vehicle into the space the panel actually leaves
+    const panel = !isMobile() && name !== 'hero' && $(`.chapter[data-chapter="${name}"] .panel`);
+    if (panel) {
+      const r = panel.getBoundingClientRect(), vw = innerWidth, left = panel.closest('.chapter').dataset.side !== 'right';
+      const a = left ? r.right + 12 : 12, b = left ? vw - 56 : r.left - 12;
+      if (b - a > vw * 0.25) { p.x = (a + b) / 2 / vw - 0.5; p.span = (b - a) / vw; }
+    }
     if (p.dist) p.dist *= TYPE_DIST[MODELS[modelId].type] || 1;
     V.show(p);
     V.set(EN.busy() ? { env: themeEnv() } : { env: themeEnv(), lights: 'drl', drive: false });

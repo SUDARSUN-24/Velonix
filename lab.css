@@ -539,7 +539,19 @@ html[data-theme="light"] .keys-pop { background:rgba(255,255,255,.97); }
 html[data-theme="light"] kbd { background:#f4f3f9; border-color:#cfcbd9; color:#2a2440; }
 
 /* ---------- RESPONSIVE ---------- */
+/* narrower stages: lift the stats card and readout above the view switcher so they never cover it */
+@media (max-width: 1420px) and (min-width: 901px) {
+  .stats-card { bottom: 76px; }
+}
+@media (max-width: 1040px) and (min-width: 901px) { .readout { display: none; } }
 @media (max-width: 1100px) { .app { grid-template-columns: minmax(0,1fr) 370px; } }
+@media (max-width: 1100px) and (min-width: 901px) {
+  .stats-card { width: 240px; padding: 13px 15px; }
+}
+@media (max-height: 760px) and (min-width: 901px) {
+  .stats-card .stat-row { display: none; }
+  .stats-card .spec-row { margin-bottom: 0; }
+}
 @media (max-width: 900px) {
   body { overflow:auto; }
   header { padding: 0 16px; }

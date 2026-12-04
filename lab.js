@@ -3641,7 +3641,8 @@ window.velonix = { state, setView, setModel, select, toolAction, togglePart, get
 // ---------- Showroom camera: the Home page sets goals, this eases toward them ----------
 // az/el in radians around the vehicle, dist as a multiple of the framing distance,
 // ty lifts the look-at point (x fit radius), x/y slide the vehicle across the screen (fraction of width/height)
-const show = { az: 0.85, el: 0.2, dist: 1, ty: 0, x: 0, y: 0, drift: 0.1, scrub: 0, ox: 0, oy: 0, cur: null };
+// span: the share of the screen's width the vehicle gets beside the page's text (wide screens only)
+const show = { az: 0.85, el: 0.2, dist: 1, ty: 0, x: 0, y: 0, span: 1, drift: 0.1, scrub: 0, ox: 0, oy: 0, cur: null };
 // short-lived camera effects layered on top of the goal (Home's Engine Room): zoom, dip and shake
 const kick = { dist: 1, el: 0, shake: 0, speed: 0 };  // speed slides the floor grid past the vehicle
 const TAU = Math.PI * 2;
@@ -3660,7 +3661,8 @@ function driveShowroom(dt) {
             show.az = nearAz(show.az, show.cur.az - show.scrub);
         }
         const target = V.fit.center.clone(); target.y += show.ty * V.fit.radius;
-        const r = V.fit.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * (camera.aspect < 1 ? 1.25 : 0.82) * show.dist;
+        const wide = camera.aspect >= 1, room = wide ? Math.max(1, 1 / (camera.aspect * show.span)) : 1;
+        const r = V.fit.radius / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) * (wide ? 0.82 * room : 1.25) * show.dist;
         const c = show.cur;
         c.az = lerp(c.az, show.az + show.scrub, k); c.el = lerp(c.el, show.el + kick.el, k); c.r = lerp(c.r, r * kick.dist, k);
         controls.target.lerp(target, k);
@@ -3687,7 +3689,7 @@ if (SHOWROOM) Object.assign(window.velonix, {
     show(o) {
         if (o.view === 'interior') { if (state.view !== 'interior' && vehicle && vehicle.interiorCam) setView('interior'); }
         else if (state.view === 'interior') setView('front34');
-        for (const key of ['el', 'dist', 'ty', 'x', 'y', 'drift']) if (o[key] !== undefined) show[key] = o[key];
+        for (const key of ['el', 'dist', 'ty', 'x', 'y', 'span', 'drift']) if (o[key] !== undefined) show[key] = o[key];
         if (o.az !== undefined) show.az = show.cur ? nearAz(o.az, show.cur.az - show.scrub) : o.az;
     },
     nudge(dx, dy = 0) { show.az -= dx * 0.008; show.el = clamp(show.el + dy * 0.004, 0.02, 0.75); },

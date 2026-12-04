@@ -122,6 +122,7 @@ html:not(.booting) .boot { clip-path: inset(0 0 100% 0); visibility: hidden; }
 .rail { position: fixed; right: clamp(14px, 2vw, 28px); top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; gap: 14px; }
 .rail a { position: relative; display: block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; transition: all .35s var(--ease); }
 .rail a span { position: absolute; right: 22px; top: 50%; transform: translate(8px, -50%); white-space: nowrap; opacity: 0; font: 600 .62rem 'Orbitron', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--text); padding: 4px 8px 3px; border-radius: 5px; background: var(--glass-strong); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: all .3s var(--ease); pointer-events: none; }
+.rail a::before { content: ""; position: absolute; inset: -9px -10px; }
 .rail a:hover span, .rail a.on span { opacity: 1; transform: translate(0, -50%); }
 .rail a.on { background: var(--neon); border-color: var(--neon); box-shadow: 0 0 14px var(--neon); height: 26px; border-radius: 6px; }
 
@@ -196,15 +197,15 @@ html[data-theme="light"] .lead { color: #3f3c52; }
   color: #fff; background: linear-gradient(90deg, var(--neon), #ff2bd6); padding: 3px 6px 2px; border-radius: 4px; box-shadow: 0 0 10px rgba(188,19,254,.5); }
 .model-rail button {
   position: relative; text-align: left; padding: 14px 16px 16px; border-radius: 10px; overflow: visible;
-  background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  background: var(--glass-strong); border: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: baseline; transition: border-color .3s, background .3s, transform .3s var(--ease);
 }
 .model-rail button:hover { border-color: var(--line-2); transform: translateY(-3px); }
 .model-rail em { grid-row: span 2; font: 600 .7rem 'Orbitron', sans-serif; font-style: normal; color: var(--dim); }
 .model-rail b { font-size: .92rem; letter-spacing: .06em; }
-.model-rail small { font-size: .82rem; color: var(--dim); }
+.model-rail small { font-size: .82rem; color: var(--dim); white-space: nowrap; }
 .model-rail .bar { position: absolute; left: 10px; bottom: -1px; height: 2px; width: calc(100% - 20px); border-radius: 2px; background: var(--neon); box-shadow: 0 0 10px var(--neon); transform-origin: left; transform: scaleX(0); }
-.model-rail [aria-selected="true"] { border-color: var(--neon); background: linear-gradient(180deg, rgba(188,19,254,.16), var(--glass)); }
+.model-rail [aria-selected="true"] { border-color: var(--neon); background: linear-gradient(180deg, rgba(188,19,254,.2), var(--glass-strong)); }
 .model-rail [aria-selected="true"] em { color: var(--neon); }
 .model-rail [aria-selected="true"] .bar { transform: scaleX(var(--p, 1)); }
 
@@ -241,6 +242,8 @@ html[data-theme="light"] .panel p { color: #3f3c52; }
 .stats dd { font: 800 1.6rem 'Orbitron', sans-serif; color: var(--neon); text-shadow: 0 0 14px var(--neon-glow); }
 
 /* ---------- ENGINE ROOM ---------- */
+#engine { min-height: 100vh; min-height: 100svh; padding-top: calc(var(--head-h) + 14px); padding-bottom: 14px; }
+.panel.engine { width: min(540px, 100%); }
 .engine { --amber: #ffb020; --red: #ff3b5c; --ok: #2bff88; padding-top: 28px; padding-bottom: 24px; transition: box-shadow .3s, border-color .3s; }
 html[data-theme="light"] .engine { --amber: #d98200; --red: #d81b45; --ok: #0f9d58; }
 .engine h2 { font-size: clamp(1.9rem, 3vw, 2.6rem); }
@@ -296,8 +299,8 @@ html[data-theme="light"] .engine { --amber: #d98200; --red: #d81b45; --ok: #0f9d
 .en-actions [data-en-act="burnout"].on i { color: var(--amber); animation: shiftBlink .2s steps(1) infinite; }
 .en-actions kbd { position: absolute; top: 4px; right: 6px; font: 700 .5rem 'Orbitron', sans-serif; color: var(--dim); opacity: .7; }
 /* fourteen vehicles: an even grid instead of ragged wrapped rows */
-.en-models { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 5px; margin-top: 12px; }
-.en-models button { padding: 5px 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 7px; border: 1px solid var(--line-2); font-weight: 600; font-size: .88rem; color: var(--dim); transition: border-color .25s, color .25s, background .25s; }
+.en-models { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 12px; }
+.en-models button { padding: 5px 2px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 7px; border: 1px solid var(--line-2); font-weight: 600; font-size: .8rem; color: var(--dim); transition: border-color .25s, color .25s, background .25s; }
 .en-models button:hover { border-color: var(--neon); color: var(--text); }
 .en-models button.on { color: #fff; background: var(--neon); border-color: var(--neon); }
 
@@ -305,6 +308,10 @@ html[data-theme="light"] .engine { --amber: #d98200; --red: #d81b45; --ok: #0f9d
 @media (max-height: 820px) and (min-width: 761px) {
   .engine .how { display: none; }
   .gauge { max-width: 250px; }
+}
+@media (max-height: 740px) and (min-width: 761px) {
+  .gauge { max-width: 205px; margin-top: 6px; }
+  .engine h2 { font-size: 1.8rem; }
 }
 
 /* ---------- THE LAB ---------- */
@@ -354,10 +361,15 @@ html.go .intro { animation: introIn .9s var(--ease) forwards; animation-delay: v
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 1100px) {
   .site-nav { display: none; }
-  .spec-hud { top: auto; bottom: 150px; right: clamp(20px, 6vw, 96px); width: 240px; }
+  .spec-hud { width: 240px; padding: 16px 18px; }
+  .spec-hud .name { font-size: 1.1rem; }
   .drag-hint { display: none; }
+  .panel.wide { width: min(540px, 100%); }
+  .rail a.on span { opacity: 0; }  /* the active label sat on the spec card; hover still shows it */
+  .rail a:hover span { opacity: 1; }
+  .lab-grid { grid-template-columns: 1fr 1fr; }
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1100px) and (orientation: portrait) {
   :root { --head-h: 60px; }
   body { font-size: 17px; }
   .brand span:not(.logo) { display: none; }
@@ -396,10 +408,22 @@ html.go .intro { animation: introIn .9s var(--ease) forwards; animation-delay: v
   .readouts b { font-size: 1.2rem; }
   .rev-btn { margin-top: 12px; }
   .en-actions kbd { display: none; }
+  #engine { min-height: 115svh; padding: 90px 16px 48px; }
   .en-models { gap: 4px; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
   .en-models button { padding: 5px 4px; font-size: .8rem; }
   .panel .num { font-size: 4rem; top: -38px; }
   .footer-bottom { flex-direction: column; }
+}
+
+/* tablets held upright: same stacked layout, with room for larger type */
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  body { font-size: 18px; }
+  .brand span:not(.logo) { display: inline; }
+  .hero { padding-left: 40px; padding-right: 40px; }
+  .hero-title { font-size: clamp(3.6rem, 9vw, 5.4rem); }
+  .chapter, #engine { padding-left: 40px; padding-right: 40px; }
+  .panel, .panel.engine { width: min(560px, 100%); }
+  .model-rail { padding-inline: 40px; scroll-padding-inline: 40px; bottom: 36px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
