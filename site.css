@@ -121,7 +121,7 @@ html:not(.booting) .boot { clip-path: inset(0 0 100% 0); visibility: hidden; }
 /* ---------- CHAPTER RAIL ---------- */
 .rail { position: fixed; right: clamp(14px, 2vw, 28px); top: 50%; transform: translateY(-50%); z-index: 40; display: flex; flex-direction: column; gap: 14px; }
 .rail a { position: relative; display: block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--line-2); background: transparent; transition: all .35s var(--ease); }
-.rail a span { position: absolute; right: 22px; top: 50%; transform: translate(8px, -50%); white-space: nowrap; opacity: 0; font: 600 .62rem 'Orbitron', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--text); transition: all .3s var(--ease); pointer-events: none; }
+.rail a span { position: absolute; right: 22px; top: 50%; transform: translate(8px, -50%); white-space: nowrap; opacity: 0; font: 600 .62rem 'Orbitron', sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--text); padding: 4px 8px 3px; border-radius: 5px; background: var(--glass-strong); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: all .3s var(--ease); pointer-events: none; }
 .rail a:hover span, .rail a.on span { opacity: 1; transform: translate(0, -50%); }
 .rail a.on { background: var(--neon); border-color: var(--neon); box-shadow: 0 0 14px var(--neon); height: 26px; border-radius: 6px; }
 
@@ -186,9 +186,16 @@ html[data-theme="light"] .lead { color: #3f3c52; }
 .drag-hint i { color: var(--neon); animation: sway 2.4s ease-in-out infinite; }
 @keyframes sway { 50% { transform: translateX(6px); } }
 
-.model-rail { position: absolute; left: clamp(20px, 6vw, 96px); right: clamp(56px, 7vw, 120px); bottom: 40px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; cursor: auto; }
+/* Fills the width when there's room, scrolls sideways when there isn't (eight vehicles) */
+.model-rail { position: absolute; left: clamp(20px, 6vw, 96px); right: clamp(56px, 7vw, 120px); bottom: 36px; display: flex; gap: 10px; cursor: auto;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scrollbar-width: none; padding-top: 10px; }
+.model-rail.scrolls { -webkit-mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+.model-rail::-webkit-scrollbar { display: none; }
+.model-rail button { flex: 1 0 128px; scroll-snap-align: start; }
+.model-rail .tag { position: absolute; top: 0; right: 10px; transform: translateY(-50%); z-index: 1; font: 700 .5rem 'Orbitron', sans-serif; letter-spacing: .14em; text-transform: uppercase;
+  color: #fff; background: linear-gradient(90deg, var(--neon), #ff2bd6); padding: 3px 6px 2px; border-radius: 4px; box-shadow: 0 0 10px rgba(188,19,254,.5); }
 .model-rail button {
-  position: relative; text-align: left; padding: 14px 16px 16px; border-radius: 10px; overflow: hidden;
+  position: relative; text-align: left; padding: 14px 16px 16px; border-radius: 10px; overflow: visible;
   background: var(--glass); border: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: baseline; transition: border-color .3s, background .3s, transform .3s var(--ease);
 }
@@ -196,7 +203,7 @@ html[data-theme="light"] .lead { color: #3f3c52; }
 .model-rail em { grid-row: span 2; font: 600 .7rem 'Orbitron', sans-serif; font-style: normal; color: var(--dim); }
 .model-rail b { font-size: .92rem; letter-spacing: .06em; }
 .model-rail small { font-size: .82rem; color: var(--dim); }
-.model-rail .bar { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--neon); box-shadow: 0 0 10px var(--neon); transform-origin: left; transform: scaleX(0); }
+.model-rail .bar { position: absolute; left: 10px; bottom: -1px; height: 2px; width: calc(100% - 20px); border-radius: 2px; background: var(--neon); box-shadow: 0 0 10px var(--neon); transform-origin: left; transform: scaleX(0); }
 .model-rail [aria-selected="true"] { border-color: var(--neon); background: linear-gradient(180deg, rgba(188,19,254,.16), var(--glass)); }
 .model-rail [aria-selected="true"] em { color: var(--neon); }
 .model-rail [aria-selected="true"] .bar { transform: scaleX(var(--p, 1)); }
@@ -370,9 +377,8 @@ html.go .intro { animation: introIn .9s var(--ease) forwards; animation-delay: v
   .btn { height: 48px; padding: 0 20px; font-size: .74rem; }
   .spec-hud { display: none; }
   .hud-frame { display: none; }
-  .model-rail { left: 0; right: 0; bottom: 22px; display: flex; overflow-x: auto; padding: 0 16px 4px; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .model-rail::-webkit-scrollbar { display: none; }
-  .model-rail button { flex: 0 0 auto; min-width: 138px; scroll-snap-align: start; }
+  .model-rail { left: 0; right: 0; bottom: 22px; padding: 6px 16px 4px; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; }
+  .model-rail button { flex: 0 0 auto; min-width: 138px; }
   .panel { padding: 24px 20px 20px; }
   .panel h2 { font-size: 1.6rem; margin: 8px 0 10px; }
   .panel h2 br { display: none; }

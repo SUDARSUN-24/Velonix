@@ -18,6 +18,10 @@
   const MODELS = {
     spectre:  { name: 'Velonix Spectre',    short: 'Spectre',  type: 'car',   eyebrow: 'Grand Touring Coupé', price: 85000,  hp: 510, zero: 3.9, top: 290 },
     vortex:   { name: 'Apex Vortex',        short: 'Vortex',   type: 'car',   eyebrow: 'Mid-Engine Hypercar', price: 250000, hp: 820, zero: 2.6, top: 340 },
+    // special editions: price and stats are for their launch spec
+    raijin:   { name: 'Raijin GT-R',        short: 'Raijin',   type: 'car',   eyebrow: 'Twin-Turbo Street Legend', price: 160000, hp: 640, zero: 2.9, top: 313 },
+    stallion: { name: 'Stallion 427',       short: 'Stallion', type: 'car',   eyebrow: 'Fastback Muscle Car', price: 115000, hp: 720, zero: 3.4, top: 295 },
+    zenith:   { name: 'Zenith LM',          short: 'Zenith',   type: 'car',   eyebrow: 'Le Mans Hypercar',    price: 1850000, hp: 1050, zero: 2.3, top: 367 },
     behemoth: { name: 'Cyberdyne Behemoth', short: 'Behemoth', type: 'car',   eyebrow: 'Performance SUV',     price: 110000, hp: 625, zero: 4.1, top: 250 },
     hauler:   { name: 'Cyber Hauler',       short: 'Hauler',   type: 'truck', eyebrow: 'Long-Haul Tractor',   price: 150000, hp: 650, zero: 0,   top: 120 },
     titan:    { name: 'Titan Edge Bike',    short: 'Titan',    type: 'bike',  eyebrow: 'Superbike',           price: 45000,  hp: 210, zero: 3.1, top: 303 }
@@ -181,10 +185,16 @@
       countTo($('[data-hud="hp"]'), p.hp);
       countTo($('[data-hud="zero"]'), p.zero, oneDp);
       countTo($('[data-hud="top"]'), p.top);
-      countTo($('[data-hud="price"]'), m.price, fmt);
+      countTo($('[data-hud="price"]'), p.price ?? m.price, fmt);  // the studio's price includes a special edition's launch spec
     }
     $$('[data-model-short]').forEach(el => el.textContent = MODELS[modelId].short);
     $$('.model-rail button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.model === modelId)));
+    // keep the chosen card in view when the rail scrolls sideways (sideways only: never moves the page)
+    const rail = $('.model-rail'), act = $('.model-rail [aria-selected="true"]');
+    if (rail) rail.classList.toggle('scrolls', rail.scrollWidth > rail.clientWidth + 1);  // fade the cut-off edges
+    if (rail && act && rail.scrollWidth > rail.clientWidth + 1) {
+      rail.scrollTo({ left: act.offsetLeft - (rail.clientWidth - act.offsetWidth) / 2, behavior: reduce || first ? 'auto' : 'smooth' });
+    }
     EN.onModel();
   }
   function setModel(id) {
@@ -469,7 +479,10 @@
   updateHud(true);
 
   let resizeT;
-  addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => applyChapter(chapter), 200); });
+  addEventListener('resize', () => {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(() => { applyChapter(chapter); const r = $('.model-rail'); r.classList.toggle('scrolls', r.scrollWidth > r.clientWidth + 1); }, 200);
+  });
 
   /* ---------- drag to rotate (hero) ---------- */
   const hero = $('.hero');

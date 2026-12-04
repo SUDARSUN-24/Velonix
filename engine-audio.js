@@ -224,6 +224,9 @@ registerProcessor('velonix-engine', VelonixEngine);
     v12:      { kind: 'combustion', cyl: 12, pipes: [2.1, 2.35], fb: 0.42, damp: 0.35, width: 0.075, noise: 0.22, lope: 0.03, intake: 1, intakeMul: 1.6, burble: 0.5, rasp: 0.7, gain: 0.42, lp: [1100, 7000] },
     scv8:     { kind: 'combustion', cyl: 8, banks: CROSS_PLANE, pipes: [4.6, 5.3], fb: 0.56, damp: 0.5, width: 0.13, noise: 0.42, lope: 0.32, intake: 0.5, intakeMul: 1, blower: 31, burble: 1.3, rasp: 0.1, gain: 0.6, lp: [550, 3200] },
     diesel6:  { kind: 'combustion', cyl: 6, pipes: [7.2], fb: 0.5, damp: 0.55, width: 0.16, noise: 0.5, lope: 0.06, intake: 0.4, intakeMul: 1, turbo: 1, turboHz: [900, 3200], bov: 1, diesel: 1, burble: 0, rasp: 0.2, gain: 0.6, lp: [450, 2600] },
+    i6tt:     { kind: 'combustion', cyl: 6, pipes: [2.7], fb: 0.48, damp: 0.36, width: 0.09, noise: 0.3, lope: 0.05, intake: 0.9, intakeMul: 1.4, turbo: 1, turboHz: [2200, 7400], bov: 1, burble: 0.7, rasp: 0.5, gain: 0.48, lp: [900, 6200] },
+    v8na:     { kind: 'combustion', cyl: 8, banks: CROSS_PLANE, pipes: [4.0, 4.7], fb: 0.57, damp: 0.46, width: 0.13, noise: 0.42, lope: 0.45, intake: 0.75, intakeMul: 1, burble: 1.6, rasp: 0.2, gain: 0.6, lp: [550, 3400] },
+    v10:      { kind: 'combustion', cyl: 10, pipes: [1.9, 2.15], fb: 0.42, damp: 0.33, width: 0.07, noise: 0.24, lope: 0.02, intake: 1.1, intakeMul: 1.8, burble: 0.45, rasp: 0.85, gain: 0.42, lp: [1200, 8000] },
     i4:       { kind: 'combustion', cyl: 4, pipes: [1.5], fb: 0.5, damp: 0.3, width: 0.08, noise: 0.55, lope: 0.04, intake: 1.3, intakeMul: 2.2, burble: 0.8, rasp: 0.9, gain: 0.36, lp: [1200, 8000] },
     electric: { kind: 'electric', gain: 0.6, rasp: 0.3, lp: [3000, 9000] },
     core:     { kind: 'core', gain: 0.6, rasp: 0.2, lp: [1500, 6000] }
@@ -236,6 +239,9 @@ registerProcessor('velonix-engine', VelonixEngine);
     vortex:   { label: 'V12',             sound: 'v12',     idle: 1000, limit: 9200,  max: 10000, step: 1000, up: 3.4, roadKph: 340 },
     behemoth: { label: 'Supercharged V8', sound: 'scv8',    idle: 750,  limit: 6800,  max: 8000,  step: 1000, up: 2.0, roadKph: 250 },
     hauler:   { label: 'Inline-6 diesel', sound: 'diesel6', idle: 600,  limit: 2300,  max: 3000,  step: 500,  up: 1.5, crank: 0.9, flare: 1.4, roadKph: 120 },
+    raijin:   { label: 'Twin-turbo I6',   sound: 'i6tt',    idle: 900,  limit: 8000,  max: 9000,  step: 1000, up: 3.0, roadKph: 315 },
+    stallion: { label: 'Big-block V8',    sound: 'v8na',    idle: 700,  limit: 6800,  max: 8000,  step: 1000, up: 2.3, crank: 0.8, roadKph: 295 },
+    zenith:   { label: 'Hybrid V10',      sound: 'v10',     idle: 1100, limit: 9800,  max: 11000, step: 1000, up: 3.8, roadKph: 365 },
     titan:    { label: 'Inline-4',        sound: 'i4',      idle: 1300, limit: 13000, max: 14000, step: 2000, up: 4.6, crank: 0.4, roadKph: 303 }
   };
   // The Lab's alternative power cores

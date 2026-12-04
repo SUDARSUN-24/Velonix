@@ -173,6 +173,7 @@ header {
 .card.on i { color: var(--neon-color); }
 .card svg { width:58px; height:58px; }
 .card .nm { font-size:.9rem; font-weight:700; line-height:1.1; }
+.card .nm .sp-tag { display:inline-block; vertical-align:2px; margin-left:8px; font:700 .5rem 'Orbitron', sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#fff; background:linear-gradient(90deg, var(--neon-color), #ff2bd6); padding:3px 6px 2px; border-radius:4px; }
 .card .pr { font-size:.78rem; color: var(--text-dim); }
 .card .ds { font-size:.75rem; color:#77778a; line-height:1.15; }
 .cards.wide { grid-template-columns: 1fr; }

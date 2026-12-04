@@ -36,6 +36,7 @@ This project demonstrates front-end development, UI/UX design, and 3D rendering 
 
 - 🎨 Real-time vehicle customization
 - 🚘 Multiple vehicle types (cars, bikes, trucks, and SUVs)
+- 🏁 Eight vehicles, including three special editions: **Raijin GT-R** (twin-turbo JDM legend), **Stallion 427** (fastback muscle car with hood scoop and racing stripes) and **Zenith LM** (Le Mans-style hypercar with a shark fin). They are original designs, each with its own launch spec and engine sound
 - 💰 Dynamic pricing system
 - 📊 Live performance stats (speed, acceleration, handling)
 - 🛰️ Live 3D home page: drag to rotate, switch models, scroll-driven camera

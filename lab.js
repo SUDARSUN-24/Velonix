@@ -9,6 +9,18 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
+// The key light is a point-sharp sun; on a glassy clearcoat its highlight reaches thousands of times white and
+// the bloom pass turns it into a big white square on the roof or glass. Cap those direct-light glints below
+// the bloom threshold; environment reflections stay sharp and LEDs still glow.
+{
+    let chunk = THREE.ShaderChunk.lights_physical_pars_fragment;
+    for (const term of [
+        'clearcoatSpecularDirect += ccIrradiance * BRDF_GGX_Clearcoat( directLight.direction, geometryViewDir, geometryClearcoatNormal, material );',
+        'reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );'
+    ]) if (chunk.includes(term)) chunk = chunk.replace(term, term.replace('+= ', '+= min( ').replace(' );', ' ), vec3( 1.6 ) );'));
+    THREE.ShaderChunk.lights_physical_pars_fragment = chunk;
+}
+
 // ==========================================
 // 1. DATA CONFIGURATION
 // ==========================================
@@ -17,6 +29,17 @@ const carModels = [
       eyebrow: 'Grand Touring Coupé', tagline: 'Twin-turbo, rear-drive, 2+2 seats', hp: 510, zero: 3.9, vmax: 290 },
     { id: 'vortex', name: 'Apex Vortex', type: 'car', price: 250000, speed: 100, acc: 98, handling: 95, icon: 'fa-jet-fighter',
       eyebrow: 'Mid-Engine Hypercar', tagline: 'Carbon tub, scissor doors, active aero', hp: 820, zero: 2.6, vmax: 340 },
+    // Special editions: original designs in the spirit of the great sports cars. `spec` is their launch spec
+    // (their standard options); anything the buyer has changed is kept when switching to them.
+    { id: 'raijin', name: 'Raijin GT-R', type: 'car', price: 125500, speed: 92, acc: 94, handling: 96, icon: 'fa-bolt-lightning', special: true,
+      eyebrow: 'Twin-Turbo Street Legend', tagline: 'Wide body, AWD, GT wing, quad round taillights', hp: 640, zero: 2.9, vmax: 315,
+      spec: { paint: 'mpurple', roof: 'carbon', wheel: 'mesh', wsize: 's1', wfinish: 'bronze', caliper: 'gold', grille: 'black', aero: 'wing', mirrors: 'carbon', headlights: 'laser', tint: 't2', inlay: 'carbon', ambient: 'purple', exhaust: 'sport' } },
+    { id: 'stallion', name: 'Stallion 427', type: 'car', price: 99150, speed: 86, acc: 90, handling: 78, icon: 'fa-horse-head', special: true,
+      eyebrow: 'Fastback Muscle Car', tagline: 'Big-block V8, hood scoop, racing stripes', hp: 720, zero: 3.4, vmax: 295,
+      spec: { paint: 'orange', livery: 'twinB', wheel: 'double', wsize: 's1', wfinish: 'black', caliper: 'red', trim: 'shadow', grille: 'black', aero: 'lip', mirrors: 'black', tint: 't1', upholstery: 'black', inlay: 'alu', exhaust: 'sport' } },
+    { id: 'zenith', name: 'Zenith LM', type: 'car', price: 1810550, speed: 100, acc: 100, handling: 100, icon: 'fa-flag-checkered', special: true,
+      eyebrow: 'Le Mans Hypercar', tagline: 'Hybrid V10, shark fin, canopy cockpit', hp: 1050, zero: 2.3, vmax: 365,
+      spec: { paint: 'white', roof: 'carbon', livery: 'tri', wheel: 'turbine', wsize: 's1', wfinish: 'gunmetal', caliper: 'purple', disc: 'ceramic', aero: 'wing', mirrors: 'carbon', underglow: 'cyan', headlights: 'laser', tint: 't3', upholstery: 'purple', ambient: 'blue', exhaust: 'sport' } },
     { id: 'behemoth', name: 'Cyberdyne Behemoth', type: 'car', price: 110000, speed: 65, acc: 60, handling: 90, icon: 'fa-truck-monster',
       eyebrow: 'Performance SUV', tagline: 'Five seats, all-wheel drive, 22" wheels', hp: 625, zero: 4.1, vmax: 250 },
     { id: 'hauler', name: 'Cyber Hauler', type: 'truck', price: 150000, speed: 60, acc: 40, handling: 70, icon: 'fa-trailer',
@@ -48,6 +71,7 @@ const FINISHES = {
 const PAINTS = [
     { id: 'white',  name: 'Glacier White',        hex: '#eceeee', finish: 'solid',      price: 0 },
     { id: 'yellow', name: 'Racing Yellow',        hex: '#f0bd00', finish: 'solid',      price: 1500 },
+    { id: 'orange', name: 'Inferno Orange',       hex: '#e2521a', finish: 'solid',      price: 1500 },
     { id: 'black',  name: 'Obsidian Black',       hex: '#08090b', finish: 'metallic',   price: 900 },
     { id: 'grey',   name: 'Shadow Grey',          hex: '#555a5f', finish: 'metallic',   price: 900 },
     { id: 'silver', name: 'Lunar Silver',         hex: '#b4b8bc', finish: 'metallic',   price: 900 },
@@ -60,6 +84,7 @@ const PAINTS = [
     { id: 'mwhite', name: 'Matte Pearl',          hex: '#d3d3cd', finish: 'matte',      price: 4500 },
     { id: 'gold',   name: 'Pure Gold',            hex: '#d6a62a', finish: 'chrome',     price: 10000 },
     { id: 'holo',   name: 'Holo Spectrum',        hex: '#a3abc0', finish: 'iridescent', price: 12000 },
+    { id: 'mpurple', name: 'Midnight Purple',     hex: '#3b1d5e', finish: 'iridescent', price: 7500 },
     { id: 'custom', name: 'Individual Colour',    hex: '#00d9c8', finish: 'metallic',   price: 6500, custom: true }
 ];
 
@@ -348,6 +373,7 @@ function headlightTex(kind, emissive, mirror, laser) {
         ctx.beginPath();
         if (kind === 'hyper') { ctx.moveTo(10, 70); ctx.lineTo(500, 100); ctx.lineTo(480, 140); ctx.lineTo(30, 135); }
         else if (kind === 'suv') { ctx.moveTo(14, 46); ctx.lineTo(490, 64); ctx.lineTo(500, 150); ctx.lineTo(30, 160); }
+        else if (kind === 'round') ctx.roundRect(14, 30, 484, 150, 72);
         else { ctx.moveTo(16, 56); ctx.quadraticCurveTo(260, 40, 494, 78); ctx.lineTo(502, 120); ctx.quadraticCurveTo(470, 156, 420, 160); ctx.lineTo(70, 168); ctx.quadraticCurveTo(14, 150, 12, 110); }
         ctx.closePath();
         if (!emissive) {
@@ -361,6 +387,19 @@ function headlightTex(kind, emissive, mirror, laser) {
         if (kind === 'hyper') {
             ctx.strokeStyle = lit; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(40, 92); ctx.lineTo(470, 112); ctx.stroke();
             for (let i = 0; i < 3; i++) { ctx.fillStyle = emissive ? '#fff' : '#9aa4ae'; ctx.fillRect(150 + i * 90, 118, 60, 10); }
+        } else if (kind === 'round') {
+            // classic twin round lamps with chrome bezels and a halo ring
+            for (const [x, r] of [[120, 62], [330, 56]]) {
+                if (!emissive) {
+                    const lg = ctx.createRadialGradient(x - r * 0.2, 98, 3, x, 105, r);
+                    lg.addColorStop(0, '#ffffff'); lg.addColorStop(0.3, '#9aa6b2'); lg.addColorStop(0.75, '#2a3036'); lg.addColorStop(1, '#0c0e10');
+                    ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(x, 105, r, 0, Math.PI * 2); ctx.fill();
+                    ctx.lineWidth = 6; ctx.strokeStyle = '#c9ced4'; ctx.stroke();
+                }
+                ctx.strokeStyle = lit; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(x, 105, r * 0.72, 0, Math.PI * 2); ctx.stroke();
+                if (laser) { ctx.fillStyle = emissive ? '#2a7dff' : '#1f63ff'; ctx.beginPath(); ctx.arc(x, 105, r * 0.22, 0, Math.PI * 2); ctx.fill(); }
+            }
+            if (!emissive) { ctx.fillStyle = '#ff9a1e'; ctx.fillRect(420, 96, 52, 20); }
         } else {
             const rings = kind === 'suv' ? [[170, 108, 40], [310, 110, 36]] : [[150, 110, 42], [300, 112, 37]];
             for (const [x, y, r] of rings) {
@@ -388,6 +427,7 @@ function taillightTex(kind, emissive, mirror) {
         if (mirror) { ctx.translate(w, 0); ctx.scale(-1, 1); }
         ctx.beginPath();
         if (kind === 'hyper') { ctx.moveTo(6, 70); ctx.lineTo(394, 80); ctx.lineTo(394, 120); ctx.lineTo(10, 130); }
+        else if (kind === 'quad') { ctx.arc(105, 100, 80, 0, Math.PI * 2); ctx.moveTo(375, 100); ctx.arc(295, 100, 80, 0, Math.PI * 2); }
         else { ctx.moveTo(10, 40); ctx.lineTo(390, 60); ctx.lineTo(392, 150); ctx.lineTo(250, 168); ctx.lineTo(14, 160); }
         ctx.closePath();
         if (!emissive) {
@@ -400,6 +440,12 @@ function taillightTex(kind, emissive, mirror) {
         ctx.strokeStyle = red; ctx.lineCap = 'round';
         if (kind === 'hyper') {
             ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(20, 100); ctx.lineTo(380, 102); ctx.stroke();
+        } else if (kind === 'quad') {
+            // twin round lamps per side: a glowing outer ring and a hot centre
+            for (const x of [105, 295]) {
+                ctx.lineWidth = 16; ctx.beginPath(); ctx.arc(x, 100, 58, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = red; ctx.beginPath(); ctx.arc(x, 100, 20, 0, Math.PI * 2); ctx.fill();
+            }
         } else {
             ctx.lineWidth = 11;
             for (const o of [0, 30]) { ctx.beginPath(); ctx.moveTo(40 + o, 70 + o); ctx.lineTo(350, 84 + o * 0.4); ctx.moveTo(40 + o, 70 + o); ctx.lineTo(44 + o, 150); ctx.stroke(); }
@@ -1101,7 +1147,8 @@ function newVehicle(type) {
     V.mats = {
         paint: phys({ color: '#eeeeee', metalness: 0.6, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.03, normalMap: TEX.flake, normalScale: new THREE.Vector2(0.12, 0.12) }),
         accent: phys({ color: '#2a2c30', metalness: 0.5, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05 }),
-        inner: std({ color: '#0b0b0c', roughness: 0.9, side: THREE.BackSide }),
+        // Back-face skins share the paint's geometry: offset them behind it so folds (wheel-arch lips) never z-fight
+        inner: std({ color: '#0b0b0c', roughness: 0.9, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }),
         gap: std({ color: '#050505', roughness: 0.9 }),
         black: phys({ color: '#050506', metalness: 0.2, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03 }),
         plastic: std({ color: '#111113', roughness: 0.7, metalness: 0.05 }),
@@ -1113,8 +1160,8 @@ function newVehicle(type) {
         mirrorGlass: std({ color: '#cfd6dc', metalness: 1, roughness: 0.02 }),
         leather: std({ color: '#141416', roughness: 0.62, bumpMap: TEX.leather, bumpScale: 0.6 }),
         leatherDark: std({ color: '#0c0c0d', roughness: 0.75, bumpMap: TEX.leather, bumpScale: 0.8 }),
-        doorCard: std({ color: '#141416', roughness: 0.7, side: THREE.BackSide }),
-        headliner: std({ color: '#1b1b1e', roughness: 0.95, side: THREE.BackSide }),
+        doorCard: std({ color: '#141416', roughness: 0.7, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }),
+        headliner: std({ color: '#1b1b1e', roughness: 0.95, side: THREE.BackSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 }),
         carpet: std({ color: '#0e0e10', roughness: 1 }),
         inlay: phys({ map: TEX.carbon, metalness: 0.35, roughness: 0.3, clearcoat: 1 }),
         ambient: new THREE.MeshBasicMaterial({ color: '#000000' }),
@@ -1179,7 +1226,60 @@ const CAR_PRESETS = {
         grille: null, head: { y: 0.505, z: 0.66, w: 0.5, h: 0.12, kind: 'hyper' },
         tail: { y: 0.83, z: 0.55, w: 0.62, h: 0.11, kind: 'hyper' }, intake: { y: 0.27, w: 1.8, h: 0.3, kind: 'hyper' },
         exhaust: { y: 0.46, zs: [0.1], r: 0.055, center: true }, mirrorX: 0.92, gill: false,
-        seats: { front: -0.2, rear: null }, engine: 'mid', antenna: false
+        seats: { front: -0.2, rear: null, frontScale: 0.86 }, engine: 'mid', antenna: false
+    },
+    // JDM street legend: long nose, upright cabin, wide-body arches, quad round taillights, GT wing as standard
+    raijin: {
+        kind: 'coupe', badge: 'RAIJIN', L: 4.7, W: 1.95, wheelbase: 2.72, frontOH: 0.92, track: 1.64, tireR: 0.35, tireW: 0.285, rimInch: 19,
+        plan:   [[0,0.82],[0.04,0.94],[0.11,0.99],[0.19,1.0],[0.31,0.97],[0.45,0.95],[0.62,0.98],[0.76,1.0],[0.89,0.99],[0.97,0.95],[1,0.88]],
+        top:    [[0,0.64],[0.04,0.73],[0.16,0.83],[0.33,0.92],[0.47,0.95],[0.8,0.99],[0.93,0.98],[1,0.93]],
+        bottom: [[0,0.29],[0.04,0.19],[0.12,0.15],[0.5,0.14],[0.86,0.15],[0.95,0.25],[1,0.39]],
+        nTop: 4.9, nBot: 5.2, rF: 0.17, rR: 0.12, belt: 0.88, flare: [0.055, 0.075], endH: 0.38,
+        cab: [0.335, 0.47, 0.66, 0.85], roof: [[0.335,1.16],[0.47,1.33],[0.53,1.345],[0.66,1.315],[0.76,1.21],[0.85,1.05]],
+        wsCurve: 1.5, rearCurve: 1.25, tumble: 0.42, rc: 0.06, crown: 0.03,
+        doors: [{ x0: 0.84, x1: -0.44 }], doorType: 'swing',
+        side: [{ x0: 0.8, x1: -0.38, kind: 'glass', door: 0 }, { x0: -0.38, x1: -0.47, kind: 'pillar' }, { x0: -0.47, x1: -1.05, kind: 'glass' }],
+        thSill: -0.42, hoodU0: 0.07, trunkU1: 0.965, hoodInset: 0.07,
+        grille: { y: 0.46, z: 0, w: 0.62, h: 0.13, single: true }, head: { y: 0.6, z: 0.6, w: 0.5, h: 0.14, kind: 'hyper' },
+        tail: { y: 0.84, z: 0.6, w: 0.4, h: 0.2, kind: 'quad' }, intake: { y: 0.3, w: 1.62, h: 0.32, kind: 'hyper' },
+        exhaust: { y: 0.28, zs: [0.5, 0.62], r: 0.052 }, mirrorX: 0.72, gill: true,
+        seats: { front: -0.16, rear: -0.86, rearScale: 0.86 }, engine: 'front', antenna: true
+    },
+    // American muscle fastback: blunt nose, flat high hood with a scoop, long doors, sloping roof to a short deck
+    stallion: {
+        kind: 'coupe', badge: 'STALLION', L: 4.82, W: 1.96, wheelbase: 2.76, frontOH: 0.88, track: 1.64, tireR: 0.36, tireW: 0.29, rimInch: 20,
+        plan:   [[0,0.88],[0.03,0.96],[0.1,0.99],[0.2,1.0],[0.42,0.97],[0.62,0.99],[0.78,1.0],[0.92,0.99],[0.98,0.96],[1,0.92]],
+        top:    [[0,0.8],[0.03,0.87],[0.1,0.9],[0.3,0.93],[0.45,0.96],[0.8,1.0],[0.94,1.0],[1,0.97]],
+        bottom: [[0,0.32],[0.04,0.2],[0.12,0.16],[0.5,0.15],[0.86,0.17],[0.95,0.26],[1,0.42]],
+        nTop: 5.6, nBot: 6, rF: 0.13, rR: 0.1, belt: 0.9, flare: [0.03, 0.065], endH: 0.3,
+        scoop: { u: 0.17, w: 0.42, l: 0.5, h: 0.065 },
+        cab: [0.4, 0.52, 0.64, 0.88], roof: [[0.4,1.17],[0.52,1.325],[0.57,1.34],[0.64,1.32],[0.76,1.21],[0.88,1.065]],
+        wsCurve: 1.5, rearCurve: 1.0, tumble: 0.36, rc: 0.06, crown: 0.028,
+        doors: [{ x0: 0.55, x1: -0.78 }], doorType: 'swing',
+        side: [{ x0: 0.5, x1: -0.66, kind: 'glass', door: 0 }, { x0: -0.66, x1: -0.75, kind: 'pillar' }, { x0: -0.75, x1: -1.3, kind: 'glass' }],
+        thSill: -0.42, hoodU0: 0.035, trunkU1: 0.97, hoodInset: 0.07,
+        grille: { y: 0.6, z: 0, w: 0.9, h: 0.2, single: true }, head: { y: 0.64, z: 0.7, w: 0.36, h: 0.16, kind: 'round' },
+        tail: { y: 0.86, z: 0.58, w: 0.5, h: 0.14, kind: 'coupe' }, intake: { y: 0.33, w: 1.5, h: 0.26, kind: 'coupe' },
+        exhaust: { y: 0.27, zs: [0.62, 0.74], r: 0.05 }, mirrorX: 0.42, gill: false,
+        seats: { front: -0.26, rear: -0.96, rearScale: 0.85 }, engine: 'front', antenna: false
+    },
+    // Le Mans prototype: canopy cockpit set far forward, long tail with a shark fin, ground-hugging nose
+    zenith: {
+        kind: 'hyper', badge: 'ZENITH LM', L: 4.95, W: 2.06, wheelbase: 2.92, frontOH: 1.02, track: 1.76, tireR: 0.35, tireW: 0.31, rimInch: 20,
+        plan:   [[0,0.74],[0.06,0.92],[0.15,0.99],[0.22,1.0],[0.37,0.9],[0.54,0.9],[0.7,0.99],[0.82,1.0],[0.94,0.98],[1,0.93]],
+        top:    [[0,0.36],[0.06,0.48],[0.2,0.63],[0.3,0.72],[0.45,0.81],[0.6,0.87],[0.8,0.91],[0.95,0.9],[1,0.85]],
+        bottom: [[0,0.17],[0.05,0.11],[0.5,0.1],[0.9,0.12],[1,0.28]],
+        nTop: 2.7, nBot: 4.8, rF: 0.22, rR: 0.1, belt: 0.78, flare: [0.03, 0.07],
+        fin: true,
+        cab: [0.25, 0.41, 0.55, 0.75], roof: [[0.25,0.9],[0.41,1.07],[0.47,1.09],[0.55,1.075],[0.65,1.0],[0.75,0.9]],
+        wsCurve: 1.3, rearCurve: 1.5, tumble: 0.6, rc: 0.09, crown: 0.03,
+        doors: [{ x0: 1.22, x1: -0.16 }], doorType: 'scissor',
+        side: [{ x0: 1.24, x1: -0.08, kind: 'glass', door: 0 }, { x0: -0.08, x1: -0.16, kind: 'pillar' }, { x0: -0.16, x1: -0.6, kind: 'glass' }],
+        thSill: -0.36, hoodU0: 0.05, trunkU1: 0.975, hoodInset: 0.06, engineCoverGlass: true,
+        grille: null, head: { y: 0.43, z: 0.72, w: 0.44, h: 0.1, kind: 'hyper' },
+        tail: { y: 0.78, z: 0.52, w: 0.72, h: 0.09, kind: 'hyper' }, intake: { y: 0.24, w: 1.85, h: 0.28, kind: 'hyper' },
+        exhaust: { y: 0.5, zs: [0.12], r: 0.06, center: true }, mirrorX: 1.02, gill: false,
+        seats: { front: 0.1, rear: null, frontScale: 0.8 }, engine: 'mid', antenna: false
     },
     behemoth: {
         kind: 'suv', L: 5.0, W: 2.02, wheelbase: 2.98, frontOH: 0.95, track: 1.68, tireR: 0.4, tireW: 0.29, rimInch: 21,
@@ -1226,11 +1326,27 @@ function buildCar(P) {
         out[2] = w * e * Math.pow(Math.max(0, Math.cos(th)), 2 / n);
         return out;
     }
+    // Fender: where the body top is lower than the wheel arch (low hypercar noses), stretch the outboard
+    // shoulder up into a smooth hump that covers the tyre with a skin of sheet metal. Without it the arch cut
+    // collapses the body onto the wheel-well liner (z-fighting) and the tyre pokes through the wing.
+    function fender(u, x, y, z) {
+        const y0 = P.tireR + 0.12, top = topF(u);
+        if (y <= y0) return y;
+        let lift = 0;
+        for (const a of axles) {
+            const dx = x - a.x;
+            const need = P.tireR + (archR + 0.075) * Math.sqrt(Math.max(0, 1 - (dx / (archR + 0.3)) ** 2)) + 0.02;
+            if (need > top) lift = Math.max(lift, (need - y0) / Math.max(0.02, top - y0) - 1);
+        }
+        return lift > 0 ? y0 + (y - y0) * (1 + lift * smooth(zIn - 0.32, zIn + 0.02, Math.abs(z))) : y;
+    }
     function bodyPt(u, th, out) {
         raw(u, th, out);
-        let x = out[0], y = out[1], z = out[2];
+        let x = out[0], z = out[2];
+        let y = fender(u, x, out[1], z);
         for (const a of axles) {
-            const dx = x - a.x, dist = Math.hypot(dx, y - P.tireR);
+            const dx = x - a.x;
+            const dist = Math.hypot(dx, y - P.tireR);
             const fl = a.flare * Math.exp(-(((dist - archR - 0.05) / 0.17) ** 2)) * smooth(P.tireR - 0.3, P.tireR + 0.02, y) * smooth(0.55 * W2, 0.85 * W2, z);
             z *= 1 + fl;
             if (Math.abs(dx) < archR) {
@@ -1304,6 +1420,7 @@ function buildCar(P) {
         const u = guList[i], s = gcols[j][0], k = cabK(u);
         const th = thB + s * (Math.PI / 2 - thB);
         raw(u, th, A); raw(u, thB, B);
+        A[1] = fender(u, A[0], A[1], A[2]); B[1] = fender(u, B[0], B[1], B[2]);
         const yb = B[1], zb = B[2], yR = roofF(u), H = Math.max(1e-4, yR - yb);
         const zt = zb - P.tumble * H, rc = Math.min(P.rc, H * 0.3);
         let ry, rz;
@@ -1390,6 +1507,25 @@ function buildCar(P) {
         const hm = attach(pivot, mesh(bodyPatches.hood, M.paint)); hm.userData.part = 'hood';
         attach(pivot, mesh(bodyPatches.hood, M.inner, { shadow: false }));
         V.hoodMesh = hm;
+        // shaker-style hood scoop in body colour, with a black mouth; rides on the hood when it opens
+        if (P.scoop) {
+            const s = P.scoop, x = xu(s.u);
+            V.group.updateMatrixWorld(true);
+            const h0 = hit([hm], new THREE.Vector3(x, 4, 0), new THREE.Vector3(0, -1, 0));
+            if (h0) {
+                const sg = new THREE.Group();
+                const shell = new THREE.Shape();
+                shell.moveTo(-s.l / 2, 0); shell.lineTo(s.l / 2, 0); shell.quadraticCurveTo(s.l * 0.1, s.h * 0.9, -s.l * 0.42, s.h); shell.lineTo(-s.l / 2, s.h * 0.85); shell.closePath();
+                const geo = new THREE.ExtrudeGeometry(shell, { depth: s.w, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.018, bevelSegments: 4, curveSegments: 14 });
+                geo.translate(0, 0, -s.w / 2);
+                sg.add(mesh(geo, M.paint));
+                // the open mouth sits in the tall end (local -x); the group turns round so it faces the wind
+                sg.add(mesh(new THREE.PlaneGeometry(s.w * 0.86, s.h * 0.62).rotateY(-Math.PI / 2), M.gap, { pos: [-s.l / 2 - 0.021, s.h * 0.45, 0], shadow: false }));
+                sg.rotation.y = Math.PI;
+                sg.position.set(x, h0.point.y - 0.012, 0);
+                attach(pivot, sg); sg.traverse(o => { if (o.isMesh) o.userData.part = 'hood'; });
+            }
+        }
     }
     // trunk / tailgate / engine cover
     {
@@ -1434,7 +1570,8 @@ function buildCar(P) {
     if (P.grille) {
         V.grilleFrames = [];
         const gr = P.grille;
-        for (const side of [1, -1]) {
+        // a pair of grilles either side of the centre, or (single) one wide grille across the nose
+        for (const side of gr.single ? [0] : [1, -1]) {
             const h0 = front(gr.y, side * gr.z); if (!h0) continue;
             const g = new THREE.Group();
             const outer = roundedRectShape(gr.w, gr.h, 0.05, 0.02);
@@ -1442,13 +1579,15 @@ function buildCar(P) {
             frame.holes.push(new THREE.Path(roundedRectShape(gr.w - 0.032, gr.h - 0.032, 0.035, 0.016).getPoints(24)));
             const fm = mesh(new THREE.ExtrudeGeometry(frame, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 3, curveSegments: 16 }), M.trim);
             g.add(fm); V.grilleFrames.push(fm);
-            g.add(mesh(new THREE.ShapeGeometry(outer, 16), M.gap, { pos: [0, 0, 0.004] }));
+            // The group sits 0.02 inside the nose, so the frame reads as set into the bumper rather than stuck on it.
+            // The black backing and the slats sit in front of the paint surface (z > 0.02), or the paint shows through.
+            g.add(mesh(new THREE.ShapeGeometry(outer, 16), M.gap, { pos: [0, 0, 0.025] }));
             const nSl = Math.round(gr.w / 0.028);
             for (let i = 1; i < nSl; i++) {
                 const sx = -gr.w / 2 + i * gr.w / nSl;
-                g.add(mesh(new THREE.BoxGeometry(0.007, gr.h - 0.04, 0.03), M.black, { pos: [sx, 0, 0.018] }));
+                g.add(mesh(new THREE.BoxGeometry(0.007, gr.h - 0.04, 0.014), M.black, { pos: [sx, 0, 0.033] }));
             }
-            g.position.copy(h0.point).addScaledVector(h0.normal, -0.012);
+            g.position.copy(h0.point).addScaledVector(h0.normal, -0.02);
             g.lookAt(h0.point.clone().add(h0.normal.clone().setY(h0.normal.y * 0.5)));
             V.group.add(g);
         }
@@ -1541,7 +1680,7 @@ function buildCar(P) {
         const hb = back(P.tail.y + 0.02, 0);
         if (hb) addDecal(rearT, hb.point, new THREE.Vector3(-1, 0.25, 0), new THREE.Vector3(0.08, 0.08, 0.3), decalMat(TEX.logo, { rough: 0.2 }));
         const hn = back(P.tail.y - 0.1, 0.0);
-        if (hn) addDecal(rearT, hn.point, new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0.36, 0.06, 0.3), decalMat(textTex(P.kind === 'suv' ? 'BEHEMOTH' : P.kind === 'hyper' ? 'VORTEX' : 'SPECTRE', { color: '#d8dbe0' }), { metal: 0.8, rough: 0.2 }));
+        if (hn) addDecal(rearT, hn.point, new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0.36, 0.06, 0.3), decalMat(textTex(P.badge || (P.kind === 'suv' ? 'BEHEMOTH' : P.kind === 'hyper' ? 'VORTEX' : 'SPECTRE'), { color: '#d8dbe0' }), { metal: 0.8, rough: 0.2 }));
     }
     {
         raw(0.985, -Math.PI / 2 + 0.3, A);
@@ -1590,6 +1729,25 @@ function buildCar(P) {
                 if (h0) pts.push(new THREE.Vector3(x, h0.point.y + 0.045, side * 0.58));
             }
             if (pts.length > 3) V.group.add(mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.014, 10), M.trim));
+        }
+    }
+    // Le Mans shark fin: carbon blade from the roof to the tail. The rear half rides on the engine cover.
+    if (P.fin) {
+        const surf = x => { const h0 = hit([V.trunkMesh, V.roofMesh, ...ghStatic].filter(Boolean), new THREE.Vector3(x, 4, 0), new THREE.Vector3(0, -1, 0)); return h0 ? h0.point.y : null; };
+        const xa = xr1 + 0.02, xz = xu(0.95), ya = surf(xa), yz = surf(xz);
+        if (ya !== null && yz !== null) {
+            const topY = x => lerp(ya + 0.015, yz + 0.27, Math.pow((xa - x) / (xa - xz), 0.8));
+            const piece = (x0, x1, parent) => {
+                const pts = [], n = 12;
+                for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n); pts.push(new THREE.Vector2(x, topY(x))); }
+                for (let i = n; i >= 0; i--) { const x = lerp(x0, x1, i / n), y = surf(x); pts.push(new THREE.Vector2(x, (y ?? topY(x)) - 0.03)); }
+                const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts), { depth: 0.012, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 2 });
+                g.translate(0, 0, -0.006);
+                const m = mesh(g, M.carbon); V.group.add(m);
+                if (parent) attach(parent, m);
+            };
+            piece(xa, xb, null);
+            piece(xb, xz, V.parts.trunk.pivot);
         }
     }
 
@@ -1659,7 +1817,8 @@ function buildCarInterior(V, P, h) {
         s.traverse(o => { o.castShadow = false; });
         g.add(s);
     };
-    seat(front, 0.37); seat(front, -0.37);
+    const fs = P.seats.frontScale || 1, fz = 0.37 * Math.min(1, fs + 0.08);  // low cockpits get smaller, closer seats under the canopy
+    seat(front, fz, fs); seat(front, -fz, fs);
     if (P.seats.rear !== null && P.seats.rear !== undefined) { seat(P.seats.rear, 0.38, P.seats.rearScale); seat(P.seats.rear, -0.38, P.seats.rearScale); }
     // dashboard
     const dashX = xw0 - 0.32;
@@ -1761,7 +1920,9 @@ function rebuildLivery(V, P) {
     const targets = [{ mesh: V.body, parent: V.group }, { mesh: V.hoodMesh, parent: V.parts.hood.pivot }, { mesh: V.trunkMesh, parent: V.parts.trunk.pivot }];
     if (V.roofMesh && state.sel.roof === 'body') targets.push({ mesh: V.roofMesh, parent: V.group });
     const center = new THREE.Vector3(0, 1.2, 0);
-    V.liveryMeshes = addDecal(targets, center, new THREE.Vector3(0, 1, 0), new THREE.Vector3(P.L + 0.3, 0.62, 2.0), mat, { up: new THREE.Vector3(-1, 0, 0), minDot: 0.45 });
+    // decal x runs nose to tail (the stripes), y across the car: up must be sideways, or the stripes come out as a
+    // short band across the roof
+    V.liveryMeshes = addDecal(targets, center, new THREE.Vector3(0, 1, 0), new THREE.Vector3(P.L + 0.3, 0.62, 2.0), mat, { up: new THREE.Vector3(0, 0, 1), minDot: 0.45 });
 }
 
 // ==========================================
@@ -2347,7 +2508,7 @@ function buildBike() {
     V.bikeLivery = mat => {
         const out = [];
         for (const side of [1, -1]) out.push(...addDecal(bodyT, new THREE.Vector3(0.1, 0.86, side * 0.3), new THREE.Vector3(0, 0, side), new THREE.Vector3(1.6, 0.42, 0.8), mat, { minDot: 0.25 }));
-        out.push(...addDecal(bodyT, new THREE.Vector3(0.1, 1.2, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(2.0, 0.36, 0.8), mat, { up: new THREE.Vector3(-1, 0, 0), minDot: 0.5 }));
+        out.push(...addDecal(bodyT, new THREE.Vector3(0.1, 1.2, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(2.0, 0.36, 0.8), mat, { up: new THREE.Vector3(0, 0, 1), minDot: 0.5 }));
         return out;
     };
 
@@ -2786,15 +2947,18 @@ function choicesFor(g) { const type = state.model.type; return g.choices.filter(
 function ensureDefaults() {
     for (const g of OPTIONS) {
         if (!g.types.includes(state.model.type)) continue;
-        const cs = choicesFor(g);
-        if (!cs.find(c => c.id === state.sel[g.id])) state.sel[g.id] = (cs.find(c => c.id === g.def) || cs[0]).id;
+        if (!choicesFor(g).find(c => c.id === state.sel[g.id])) state.sel[g.id] = defaultId(g);
     }
 }
 
 function priceLabel(p) { return p === 0 ? 'Included' : (p > 0 ? '+' : '') + fmt(p); }
 
 function visibleTabs() { return TABS.filter(t => t.id === 'model' || t.id === 'summary' || groupsFor(t.id).length); }
-function defaultId(g) { const cs = choicesFor(g); return (cs.find(c => c.id === g.def) || cs[0]).id; }
+// Standard spec: the model's own launch spec first (special editions), then the option's default
+function defaultId(g, m = state.model) {
+    const cs = g.choices.filter(c => !c.types || c.types.includes(m.type)), want = m.spec && m.spec[g.id];
+    return (cs.find(c => c.id === want) || cs.find(c => c.id === g.def) || cs[0]).id;
+}
 function tabChanged(id) { return groupsFor(id).some(g => state.sel[g.id] !== defaultId(g)); }
 
 function renderTabs() {
@@ -2824,7 +2988,7 @@ function renderPanel() {
     if (state.tab === 'model') {
         body.innerHTML = `<div class="group"><div class="group-title"><h3>Select Model</h3><span>${carModels.length} available</span></div>
           <div class="cards wide">${carModels.map(m => `<div class="card ${m.id === state.model.id ? 'on' : ''}" data-model="${m.id}">
-            <i class="fas ${m.icon}"></i><div class="txt"><span class="nm">${m.name}</span><span class="ds">${m.eyebrow} · ${m.tagline}</span></div>
+            <i class="fas ${m.icon}"></i><div class="txt"><span class="nm">${m.name}${m.special ? '<span class="sp-tag">Special</span>' : ''}</span><span class="ds">${m.eyebrow} · ${m.tagline}</span></div>
             <span class="pr">${fmt(m.price)}</span></div>`).join('')}</div></div>
           <div class="group"><div class="group-title"><h3>Signature Looks</h3><span>One click, whole car</span></div>
           <div class="looks">${LOOKS.map(l => `<button class="look" type="button" data-look="${l.id}"><span class="art" style="background:${l.art}"></span><span class="nm">${l.name}</span><span class="ds">${l.desc}</span></button>`).join('')}</div>
@@ -2967,9 +3131,16 @@ function select(groupId, choiceId, record = true) {
 }
 function wheelKey() { return state.sel.wheel + '|' + state.sel.wsize; }
 
-function setModel(m) {
+// keepSel: restoring a saved build, whose selection is already complete
+function setModel(m, keepSel) {
     labEngine.stop(true);
+    const prev = state.model;
     state.model = m;
+    // options still on the old model's standard spec move to the new model's (a special edition arrives in its
+    // launch spec); anything the visitor picked themselves stays
+    if (!keepSel) for (const g of OPTIONS) {
+        if (g.types.includes(m.type) && (!g.types.includes(prev.type) || state.sel[g.id] === undefined || state.sel[g.id] === defaultId(g, prev))) state.sel[g.id] = defaultId(g);
+    }
     ensureDefaults();
     windowsTarget = 0;
     loadVehicle(m);
@@ -3204,7 +3375,7 @@ function refresh(prevWheel) {
 function restoreBuild(b) {
     const m = carModels.find(x => x.id === b.model) || state.model, prevWheel = wheelKey();
     state.sel = { ...b.sel }; state.custom = { ...STANDARD_CUSTOM, ...b.custom };
-    if (m.id !== state.model.id) setModel(m);
+    if (m.id !== state.model.id) setModel(m, true);
     else { ensureDefaults(); refresh(prevWheel); }
 }
 function undo() { if (!undoStack.past.length) return; undoStack.future.push(snapshot()); restoreBuild(undoStack.past.pop()); paintHistory(); toast('Undo'); }
