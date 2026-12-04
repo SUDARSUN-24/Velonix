@@ -22,6 +22,8 @@
     raijin:   { name: 'Raijin GT-R',        short: 'Raijin',   type: 'car',   eyebrow: 'Twin-Turbo Street Legend', price: 160000, hp: 640, zero: 2.9, top: 313 },
     stallion: { name: 'Stallion 427',       short: 'Stallion', type: 'car',   eyebrow: 'Fastback Muscle Car', price: 115000, hp: 720, zero: 3.4, top: 295 },
     zenith:   { name: 'Zenith LM',          short: 'Zenith',   type: 'car',   eyebrow: 'Le Mans Hypercar',    price: 1850000, hp: 1050, zero: 2.3, top: 367 },
+    kestrel:  { name: 'Kestrel WRX-R',      short: 'Kestrel',  type: 'car',   eyebrow: 'Gravel Rally Hatch',  price: 90000, hp: 410, zero: 3.1, top: 229 },
+    kitsune:  { name: 'Kitsune 20B',        short: 'Kitsune',  type: 'car',   eyebrow: 'Rotary Drift Coupe',  price: 108000, hp: 520, zero: 3.3, top: 279 },
     behemoth: { name: 'Cyberdyne Behemoth', short: 'Behemoth', type: 'car',   eyebrow: 'Performance SUV',     price: 110000, hp: 625, zero: 4.1, top: 250 },
     hauler:   { name: 'Cyber Hauler',       short: 'Hauler',   type: 'truck', eyebrow: 'Long-Haul Tractor',   price: 150000, hp: 650, zero: 0,   top: 120 },
     titan:    { name: 'Titan Edge Bike',    short: 'Titan',    type: 'bike',  eyebrow: 'Superbike',           price: 45000,  hp: 210, zero: 3.1, top: 303 }

@@ -2,6 +2,8 @@
 // A per-cylinder synth in an AudioWorklet: every firing is a pressure pulse sent down tuned exhaust pipes
 // (a cross-plane V8 splits them into two uneven banks, which is where the burble comes from), plus intake
 // roar, turbo whistle and flutter, supercharger whine, diesel clatter, the starter motor and backfires.
+// Profiles can also fire unevenly (a boxer's unequal headers), fire every turn (a rotary), keep a turbo lit
+// off-throttle with anti-lag bangs (rally), and whine through a straight-cut race gearbox.
 // Sim shares uncapped revs, road speed, cranking and lift-off crackle between both pages.
 (() => {
   const WORKLET = `
@@ -36,14 +38,15 @@ class VelonixEngine extends AudioWorkletProcessor {
     const sr = sampleRate, co = s => 1 - Math.exp(-1 / (sr * s));
     this.a = { rpm: co(0.012), load: co(0.03), level: co(0.06), up: co(0.7), down: co(0.25), clat: Math.exp(-1 / (sr * 0.0007)), zap: Math.exp(-1 / (sr * 0.006)), wind: co(0.002) };
     this.p = null; this.n = 0; this.np = 1;
-    this.crank = 0; this.slot = -1;
+    this.crank = 0;
     this.firingPhase = 0;
     this.rpm = 0; this.load = 0; this.level = 0; this.boost = 0; this.prevLoad = 0;
     this.pulse = []; this.cylVar = [];
     this.pipes = [new Pipe(), new Pipe()]; this.muff = [new Pipe(), new Pipe()];
     this.dcx = [0, 0]; this.dcy = [0, 0];
     this.intake = new Band(); this.hiss = new Band(); this.flutF = new Band();
-    this.ph = { turbo: 0, sc: 0, st: 0, fl: 0, e1: 0, inv: 0, hum: 0, car: 0, fm: 0, sub: 0, shim: 0 };
+    this.ph = { turbo: 0, sc: 0, st: 0, fl: 0, e1: 0, inv: 0, hum: 0, car: 0, fm: 0, sub: 0, shim: 0, wh: 0 };
+    this.cyc = 2; this.off = null; this.next = 0;
     this.flutT = 0; this.flutLen = 0.6; this.flutAmt = 0;
     this.clat = 0; this.nPrev = 0; this.zap = 0; this.wind = 0;
     this.pops = [];
@@ -57,6 +60,7 @@ class VelonixEngine extends AudioWorkletProcessor {
   noise() { let x = this.seed; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; this.seed = x; return (x >>> 0) / 2147483648 - 1; }
   setProfile(p) {
     this.p = p; this.n = p.cyl || 0; this.np = p.pipes ? p.pipes.length : 1;
+    this.cyc = p.cycle || 2; this.off = p.offsets || null; this.next = 0; this.crank = 0;
     this.pulse = Array.from({ length: this.n }, (_, i) => ({ age: 1, dur: 1, amp: 0, bank: p.banks ? p.banks[i] : i % this.np }));
     this.cylVar = Array.from({ length: this.n }, () => Math.random() * 2 - 1);
     (p.pipes || []).forEach((ms, i) => {
@@ -64,7 +68,6 @@ class VelonixEngine extends AudioWorkletProcessor {
       P.d = Math.round(ms * sampleRate / 1000); P.fb = p.fb; P.damp = p.damp;
       M.d = Math.max(8, Math.round(ms * 0.29 * sampleRate / 1000)); M.fb = 0.32; M.damp = 0.6;
     });
-    this.slot = -1;
   }
   fire(k, rpm, load, ign) {
     const p = this.p, q = this.pulse[k];
@@ -72,12 +75,15 @@ class VelonixEngine extends AudioWorkletProcessor {
     q.age = 0;
     const lope = p.lope * clamp(1 - (rpm - p.idle) / (p.idle * 2.5), 0, 1);
     let a = 1 + this.cylVar[k] * (0.06 + lope) + (Math.random() - 0.5) * 0.1;
+    if (p.miss && ign && rpm < p.idle * 1.5 && Math.random() < p.miss) a *= 0.3;   // a rotary's lumpy brap-brap idle
     if (!ign) a *= 0.16;                                    // compression only: cranking or winding down
     else {
       a *= 0.42 + 0.58 * load;
       if (load < 0.1 && rpm > p.idle * 1.7) {               // overrun: misfires and the odd burble pop
         if (Math.random() < 0.1) a *= 0.12;
         if (Math.random() < p.burble * 0.035 && this.pops.length < 8) this.pops.push({ t: 0, a: 0.12 + Math.random() * 0.25 });
+        // anti-lag: fuel dumped into the hot exhaust goes off as hard bangs and keeps the turbo spinning
+        if (p.antilag && rpm > p.idle * 2.2 && Math.random() < 0.06 * p.antilag && this.pops.length < 8) this.pops.push({ t: 0, a: 0.75 + Math.random() * 0.6 });
       }
       if (p.diesel) this.clat = Math.min(1.5, this.clat + a * (0.5 + 0.5 * load));
     }
@@ -115,10 +121,12 @@ class VelonixEngine extends AudioWorkletProcessor {
 
       if (kind === 'combustion') {
         const n = this.n;
-        this.crank += rpm / 120 * dt;                       // position in the 720° four-stroke cycle
-        if (this.crank >= 1) this.crank -= 1;
-        const slot = Math.floor(this.crank * n);
-        if (slot !== this.slot) { this.slot = slot; if (rpm > 30) this.fire(slot, rpm, load, ign); }
+        // position in the firing cycle: two turns for a four-stroke (720°), one for a rotary
+        this.crank += rpm / (60 * this.cyc) * dt;
+        if (this.crank >= 1) { this.crank %= 1; this.next = 0; }
+        // each cylinder fires at its slot, pushed later by its offset (unequal headers pair the pulses up)
+        const pos = this.crank * n, off = this.off;
+        while (this.next < n && pos >= this.next + (off ? off[this.next] : 0)) { if (rpm > 30) this.fire(this.next, rpm, load, ign); this.next++; }
 
         let b0 = 0, b1 = 0, env = 0;
         for (let k = 0; k < n; k++) {
@@ -141,7 +149,7 @@ class VelonixEngine extends AudioWorkletProcessor {
         } else l = r = e0;
 
         // Tuned firing harmonics carry the engine note; induction adds texture rather than white-noise hiss.
-        const firingHz = rpm / 120 * n;
+        const firingHz = rpm / (60 * this.cyc) * n;
         this.firingPhase = (this.firingPhase + firingHz * dt) % 2;
         const phase = TAU * this.firingPhase;
         let note = 0;
@@ -154,7 +162,7 @@ class VelonixEngine extends AudioWorkletProcessor {
         extra += this.intake.run(nz, bp(180 + rpm * 0.13 * p.intakeMul), 0.55) * (0.12 + env * 0.28) * load * (0.25 + Math.min(1.8, frac)) * p.intake * 0.55;
 
         if (p.turbo) {
-          const bt = load * clamp((frac - 0.22) / 0.5, 0, 1);
+          const bt = Math.max(load * clamp((frac - 0.22) / 0.5, 0, 1), p.antilag && ign && rpm > p.idle * 1.8 ? 0.7 : 0);
           this.boost += (bt - this.boost) * (bt > this.boost ? a.up : a.down);
           const b = this.boost;
           ph.turbo += (p.turboHz[0] + p.turboHz[1] * b) * dt; if (ph.turbo > 1) ph.turbo -= 1;
@@ -172,6 +180,11 @@ class VelonixEngine extends AudioWorkletProcessor {
           extra += (Math.sin(TAU * ph.sc) + 0.3 * Math.sin(2 * TAU * ph.sc)) * (0.006 + 0.032 * load * Math.min(1, frac));
         }
         if (p.diesel) { extra += (nz - this.nPrev) * this.clat * 0.16; this.clat *= a.clat; }
+        if (p.whine) {                                      // straight-cut gears: a whine that climbs with the revs
+          const wf = rpm / 60 * p.whine;
+          ph.wh += wf * dt; if (ph.wh > 1) ph.wh -= 1;
+          extra += (Math.sin(TAU * ph.wh) + 0.25 * Math.sin(2 * TAU * ph.wh)) * (0.004 + 0.026 * load) * Math.min(1, frac * 1.4) * clamp((sr * 0.42 - wf * 2) / (sr * 0.1), 0, 1) * (ign ? 1 : 0.3);
+        }
         if (starter) {
           const comp = Math.sin(TAU * this.crank * n);     // each compression stroke loads the starter
           ph.st += (118 + 22 * comp) * dt; if (ph.st > 1) ph.st -= 1;
@@ -226,8 +239,12 @@ registerProcessor('velonix-engine', VelonixEngine);
     diesel6:  { kind: 'combustion', cyl: 6, pipes: [7.2], fb: 0.5, damp: 0.55, width: 0.16, noise: 0.5, lope: 0.06, intake: 0.4, intakeMul: 1, turbo: 1, turboHz: [900, 3200], bov: 1, diesel: 1, burble: 0, rasp: 0.2, gain: 0.6, lp: [450, 2600] },
     i6tt:     { kind: 'combustion', cyl: 6, pipes: [2.7], fb: 0.48, damp: 0.36, width: 0.09, noise: 0.3, lope: 0.05, intake: 0.9, intakeMul: 1.4, turbo: 1, turboHz: [2200, 7400], bov: 1, burble: 0.7, rasp: 0.5, gain: 0.48, lp: [900, 6200] },
     v8na:     { kind: 'combustion', cyl: 8, banks: CROSS_PLANE, pipes: [4.0, 4.7], fb: 0.57, damp: 0.46, width: 0.13, noise: 0.42, lope: 0.45, intake: 0.75, intakeMul: 1, burble: 1.6, rasp: 0.2, gain: 0.6, lp: [550, 3400] },
-    v10:      { kind: 'combustion', cyl: 10, pipes: [1.9, 2.15], fb: 0.42, damp: 0.33, width: 0.07, noise: 0.24, lope: 0.02, intake: 1.1, intakeMul: 1.8, burble: 0.45, rasp: 0.85, gain: 0.42, lp: [1200, 8000] },
+    v10:      { kind: 'combustion', cyl: 10, whine: 16, pipes: [1.9, 2.15], fb: 0.42, damp: 0.33, width: 0.07, noise: 0.24, lope: 0.02, intake: 1.1, intakeMul: 1.8, burble: 0.45, rasp: 0.85, gain: 0.38, lp: [1200, 8000] },
     i4:       { kind: 'combustion', cyl: 4, pipes: [1.5], fb: 0.5, damp: 0.3, width: 0.08, noise: 0.55, lope: 0.04, intake: 1.3, intakeMul: 2.2, burble: 0.8, rasp: 0.9, gain: 0.36, lp: [1200, 8000] },
+    // flat-four with unequal-length headers: every other pulse arrives late, which gives the lumpy boxer rumble
+    boxer4t:  { kind: 'combustion', cyl: 4, offsets: [0, 0.3, 0, 0.3], banks: [0, 1, 0, 1], pipes: [2.3, 3.0], fb: 0.52, damp: 0.38, width: 0.12, noise: 0.45, lope: 0.22, intake: 0.9, intakeMul: 1.6, turbo: 1, turboHz: [2000, 6800], antilag: 1, whine: 13, burble: 1.4, rasp: 0.6, gain: 0.5, lp: [800, 5200] },
+    // twin-rotor: each rotor fires every turn with a sharp port-timed pulse; lumpy idle, angry high-rev rasp
+    rotary:   { kind: 'combustion', cyl: 2, cycle: 1, pipes: [1.3], fb: 0.55, damp: 0.26, width: 0.045, noise: 0.7, lope: 0.6, miss: 0.2, intake: 1.2, intakeMul: 2.4, burble: 2.4, rasp: 1.0, gain: 0.3, lp: [1300, 8500] },
     electric: { kind: 'electric', gain: 0.6, rasp: 0.3, lp: [3000, 9000] },
     core:     { kind: 'core', gain: 0.6, rasp: 0.2, lp: [1500, 6000] }
   };
@@ -242,6 +259,8 @@ registerProcessor('velonix-engine', VelonixEngine);
     raijin:   { label: 'Twin-turbo I6',   sound: 'i6tt',    idle: 900,  limit: 8000,  max: 9000,  step: 1000, up: 3.0, roadKph: 315 },
     stallion: { label: 'Big-block V8',    sound: 'v8na',    idle: 700,  limit: 6800,  max: 8000,  step: 1000, up: 2.3, crank: 0.8, roadKph: 295 },
     zenith:   { label: 'Hybrid V10',      sound: 'v10',     idle: 1100, limit: 9800,  max: 11000, step: 1000, up: 3.8, roadKph: 365 },
+    kestrel:  { label: 'Turbo boxer-4, anti-lag', sound: 'boxer4t', idle: 950, limit: 7800, max: 9000, step: 1000, up: 3.2, crank: 0.6, roadKph: 230 },
+    kitsune:  { label: 'Twin-rotor',      sound: 'rotary',  idle: 1000, limit: 9500,  max: 11000, step: 1000, up: 3.9, crank: 0.5, flare: 1.9, roadKph: 280 },
     titan:    { label: 'Inline-4',        sound: 'i4',      idle: 1300, limit: 13000, max: 14000, step: 2000, up: 4.6, crank: 0.4, roadKph: 303 }
   };
   // The Lab's alternative power cores

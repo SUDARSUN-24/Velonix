@@ -40,6 +40,12 @@ const carModels = [
     { id: 'zenith', name: 'Zenith LM', type: 'car', price: 1810550, speed: 100, acc: 100, handling: 100, icon: 'fa-flag-checkered', special: true,
       eyebrow: 'Le Mans Hypercar', tagline: 'Hybrid V10, shark fin, canopy cockpit', hp: 1050, zero: 2.3, vmax: 365,
       spec: { paint: 'white', roof: 'carbon', livery: 'tri', wheel: 'turbine', wsize: 's1', wfinish: 'gunmetal', caliper: 'purple', disc: 'ceramic', aero: 'wing', mirrors: 'carbon', underglow: 'cyan', headlights: 'laser', tint: 't3', upholstery: 'purple', ambient: 'blue', exhaust: 'sport' } },
+    { id: 'kestrel', name: 'Kestrel WRX-R', type: 'car', price: 70150, speed: 84, acc: 95, handling: 99, icon: 'fa-mountain', special: true,
+      eyebrow: 'Gravel Rally Hatch', tagline: 'Turbo boxer-4 with anti-lag, light pod, roof scoop, mud flaps', hp: 410, zero: 3.1, vmax: 230,
+      spec: { paint: 'blue', livery: 'rally', wheel: 'multi', wsize: 's0', wfinish: 'gold', caliper: 'gold', trim: 'shadow', grille: 'black', aero: 'wing', mirrors: 'black', headlights: 'led', tint: 't1', upholstery: 'black', inlay: 'carbon', ambient: 'blue', exhaust: 'sport' } },
+    { id: 'kitsune', name: 'Kitsune 20B', type: 'car', price: 79950, speed: 88, acc: 90, handling: 97, icon: 'fa-fire', special: true,
+      eyebrow: 'Rotary Drift Coupe', tagline: 'Twin-rotor screamer, wide arches, ducktail wing', hp: 520, zero: 3.3, vmax: 280,
+      spec: { paint: 'red', roof: 'black', livery: 'twinW', wheel: 'star', wsize: 's1', wfinish: 'bicolor', caliper: 'gold', trim: 'shadow', grille: 'black', aero: 'wing', mirrors: 'carbon', underglow: 'red', headlights: 'laser', tint: 't3', upholstery: 'black', inlay: 'carbon', ambient: 'purple', exhaust: 'sport' } },
     { id: 'behemoth', name: 'Cyberdyne Behemoth', type: 'car', price: 110000, speed: 65, acc: 60, handling: 90, icon: 'fa-truck-monster',
       eyebrow: 'Performance SUV', tagline: 'Five seats, all-wheel drive, 22" wheels', hp: 625, zero: 4.1, vmax: 250 },
     { id: 'hauler', name: 'Cyber Hauler', type: 'truck', price: 150000, speed: 60, acc: 40, handling: 70, icon: 'fa-trailer',
@@ -107,7 +113,8 @@ const OPTIONS = [
         { id: 'none', name: 'None', price: 0 },
         { id: 'twinW', name: 'Twin Stripes White', price: 1800 },
         { id: 'twinB', name: 'Twin Stripes Black', price: 1800 },
-        { id: 'tri', name: 'Velonix Tri-Colour', price: 2600 } ] },
+        { id: 'tri', name: 'Velonix Tri-Colour', price: 2600 },
+        { id: 'rally', name: 'Rally Works', price: 3200, types: ['car'] } ] },
 
     // --- WHEELS TAB
     { id: 'wheel', tab: 'wheels', title: 'Wheel Design', style: 'wheel', types: ['car','bike','truck','bus'], choices: [
@@ -133,6 +140,7 @@ const OPTIONS = [
         { id: 'black',   name: 'Jet Black',         hex: '#111214', price: 600 },
         { id: 'gunmetal',name: 'Gunmetal Grey',     hex: '#45484d', price: 600 },
         { id: 'bronze',  name: 'Satin Bronze',      hex: '#7d5b30', price: 900 },
+        { id: 'gold',    name: 'Rally Gold',        hex: '#c9a23a', price: 900 },
         { id: 'bicolor', name: 'Bicolour Diamond-Cut', hex: 'linear-gradient(135deg,#e9ebee 50%,#121212 50%)', price: 1200 } ] },
     { id: 'caliper', tab: 'wheels', title: 'Brake Calipers', style: 'swatch', types: ['car','bike'], choices: [
         { id: 'grey',   name: 'Titanium Grey',  hex: '#5a5d61', price: 0 },
@@ -489,6 +497,7 @@ function stripeTex(kind) {
     return canvasTex(64, 512, (ctx, w, h) => {
         const band = (y0, y1, c) => { ctx.fillStyle = c; ctx.fillRect(0, y0, w, y1 - y0); };
         if (kind === 'tri') { band(170, 210, '#00d6ff'); band(222, 290, '#7b1fd6'); band(302, 342, '#ff1f5a'); }
+        else if (kind === 'rally') { band(150, 176, '#d9b03c'); band(186, 326, '#f2f2f2'); band(336, 362, '#d9b03c'); }
         else {
             const c = kind === 'twinW' ? '#f2f2f2' : '#0b0b0c';
             band(140, 230, c); band(282, 372, c);
@@ -551,6 +560,7 @@ function wheelFinish(id) {
         black:    { face: ['#0d0e10', 0.55, 0.28], side: ['#0d0e10', 0.55, 0.3] },
         gunmetal: { face: ['#3f4247', 1, 0.3], side: ['#33363a', 1, 0.34] },
         bronze:   { face: ['#7a5a33', 1, 0.3], side: ['#6a4c2a', 1, 0.34] },
+        gold:     { face: ['#c9a23a', 1, 0.26], side: ['#a8852c', 1, 0.3] },
         bicolor:  { face: ['#e7e9ec', 1, 0.08], side: ['#0d0e10', 0.5, 0.3] }
     }[id] || { face: ['#c9cdd1', 1, 0.24], side: ['#b9bdc1', 1, 0.3] };
 }
@@ -1281,6 +1291,41 @@ const CAR_PRESETS = {
         exhaust: { y: 0.5, zs: [0.12], r: 0.06, center: true }, mirrorX: 1.02, gill: false,
         seats: { front: 0.1, rear: null, frontScale: 0.8 }, engine: 'mid', antenna: false
     },
+    // Gravel rally hatch: tall upright cabin, short overhangs, box arches, raised ride, bonnet scoop
+    kestrel: {
+        kind: 'coupe', badge: 'KESTREL', L: 4.42, W: 1.9, wheelbase: 2.64, frontOH: 0.9, track: 1.62, tireR: 0.345, tireW: 0.25, rimInch: 18,
+        plan:   [[0,0.84],[0.04,0.95],[0.1,0.99],[0.18,1.0],[0.3,0.96],[0.45,0.955],[0.62,0.97],[0.76,1.0],[0.9,0.99],[0.97,0.95],[1,0.9]],
+        top:    [[0,0.7],[0.04,0.8],[0.16,0.9],[0.3,0.99],[0.45,1.02],[0.8,1.04],[0.95,1.03],[1,0.98]],
+        bottom: [[0,0.38],[0.04,0.28],[0.12,0.22],[0.5,0.21],[0.86,0.22],[0.95,0.3],[1,0.46]],
+        nTop: 4.6, nBot: 5, rF: 0.18, rR: 0.08, belt: 0.88, flare: [0.06, 0.07], endH: 0.36,
+        scoop: { u: 0.13, w: 0.4, l: 0.34, h: 0.06 }, rally: true,
+        cab: [0.3, 0.45, 0.84, 0.97], roof: [[0.3,1.12],[0.45,1.4],[0.6,1.43],[0.84,1.41],[0.97,1.16]],
+        wsCurve: 1.5, rearCurve: 1.1, tumble: 0.36, rc: 0.07, crown: 0.035,
+        doors: [{ x0: 0.84, x1: -0.2 }, { x0: -0.24, x1: -0.92 }], doorType: 'swing',
+        side: [{ x0: 0.82, x1: -0.16, kind: 'glass', door: 0 }, { x0: -0.16, x1: -0.27, kind: 'pillar' }, { x0: -0.27, x1: -0.9, kind: 'glass', door: 1 }, { x0: -0.9, x1: -1.0, kind: 'pillar' }, { x0: -1.0, x1: -1.62, kind: 'glass' }],
+        thSill: -0.44, hoodU0: 0.06, trunkU1: 1.0, hoodInset: 0.07, hatch: true, tailgateTheta: 0.05,
+        grille: { y: 0.55, z: 0, w: 0.66, h: 0.16, single: true }, head: { y: 0.66, z: 0.6, w: 0.42, h: 0.15, kind: 'coupe' },
+        tail: { y: 0.93, z: 0.62, w: 0.32, h: 0.2, kind: 'coupe' }, intake: { y: 0.36, w: 1.55, h: 0.3, kind: 'coupe' },
+        exhaust: { y: 0.34, zs: [0.56], r: 0.065 }, mirrorX: 0.8, gill: false,
+        seats: { front: -0.08, rear: -0.86, rearScale: 0.9 }, engine: 'front', antenna: true
+    },
+    // Rotary drift coupe: low nose, bubble cabin set back, big flared arches, short tail
+    kitsune: {
+        kind: 'coupe', badge: 'KITSUNE', L: 4.32, W: 1.92, wheelbase: 2.43, frontOH: 0.86, track: 1.62, tireR: 0.335, tireW: 0.28, rimInch: 18,
+        plan:   [[0,0.8],[0.05,0.94],[0.12,0.99],[0.2,1.0],[0.33,0.95],[0.47,0.94],[0.62,0.97],[0.76,1.0],[0.9,0.99],[0.97,0.94],[1,0.87]],
+        top:    [[0,0.5],[0.04,0.6],[0.16,0.72],[0.3,0.83],[0.45,0.9],[0.8,0.96],[0.93,0.95],[1,0.9]],
+        bottom: [[0,0.27],[0.04,0.17],[0.12,0.13],[0.5,0.12],[0.86,0.13],[0.95,0.23],[1,0.37]],
+        nTop: 3.6, nBot: 5, rF: 0.25, rR: 0.15, belt: 0.85, flare: [0.06, 0.08], endH: 0.42,
+        cab: [0.33, 0.48, 0.62, 0.86], roof: [[0.33,1.02],[0.48,1.2],[0.53,1.215],[0.62,1.19],[0.74,1.08],[0.86,0.97]],
+        wsCurve: 1.5, rearCurve: 1.5, tumble: 0.45, rc: 0.08, crown: 0.035,
+        doors: [{ x0: 0.76, x1: -0.5 }], doorType: 'swing',
+        side: [{ x0: 0.72, x1: -0.42, kind: 'glass', door: 0 }, { x0: -0.42, x1: -0.5, kind: 'pillar' }, { x0: -0.5, x1: -0.95, kind: 'glass' }],
+        thSill: -0.42, hoodU0: 0.07, trunkU1: 0.965, hoodInset: 0.07,
+        grille: null, head: { y: 0.47, z: 0.62, w: 0.42, h: 0.1, kind: 'hyper' },
+        tail: { y: 0.84, z: 0.6, w: 0.5, h: 0.1, kind: 'hyper' }, intake: { y: 0.26, w: 1.5, h: 0.32, kind: 'hyper' },
+        exhaust: { y: 0.27, zs: [0.12], r: 0.055, center: true }, mirrorX: 0.66, gill: true,
+        seats: { front: -0.2, rear: null, frontScale: 0.95 }, engine: 'front', antenna: false
+    },
     behemoth: {
         kind: 'suv', L: 5.0, W: 2.02, wheelbase: 2.98, frontOH: 0.95, track: 1.68, tireR: 0.4, tireW: 0.29, rimInch: 21,
         plan:   [[0,0.85],[0.03,0.95],[0.09,0.985],[0.19,1.0],[0.45,0.99],[0.78,1.0],[0.93,0.99],[1,0.93]],
@@ -1298,6 +1343,19 @@ const CAR_PRESETS = {
         seats: { front: 0.05, rear: -0.9, rearScale: 1 }, engine: 'front', antenna: true
     }
 };
+
+// Body-colour scoop with a black mouth at its tall end (local -x); callers turn it to face the wind
+function scoopGroup(s, M) {
+    const sg = new THREE.Group();
+    const shell = new THREE.Shape();
+    shell.moveTo(-s.l / 2, 0); shell.lineTo(s.l / 2, 0); shell.quadraticCurveTo(s.l * 0.1, s.h * 0.9, -s.l * 0.42, s.h); shell.lineTo(-s.l / 2, s.h * 0.85); shell.closePath();
+    const geo = new THREE.ExtrudeGeometry(shell, { depth: s.w, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.018, bevelSegments: 4, curveSegments: 14 });
+    geo.translate(0, 0, -s.w / 2);
+    sg.add(mesh(geo, M.paint));
+    sg.add(mesh(new THREE.PlaneGeometry(s.w * 0.86, s.h * 0.62).rotateY(-Math.PI / 2), M.gap, { pos: [-s.l / 2 - 0.021, s.h * 0.45, 0], shadow: false }));
+    sg.rotation.y = Math.PI;
+    return sg;
+}
 
 function buildCar(P) {
     const V = newVehicle('car');
@@ -1478,7 +1536,7 @@ function buildCar(P) {
     }
 
     // doors
-    const doorMeshes = [];
+    const doorMeshes = V.doorMeshes = [];
     P.doors.forEach((d, k) => {
         for (const side of [1, -1]) {
             const sk = side > 0 ? 'R' : 'L', key = `door${k}${sk}`;
@@ -1513,15 +1571,7 @@ function buildCar(P) {
             V.group.updateMatrixWorld(true);
             const h0 = hit([hm], new THREE.Vector3(x, 4, 0), new THREE.Vector3(0, -1, 0));
             if (h0) {
-                const sg = new THREE.Group();
-                const shell = new THREE.Shape();
-                shell.moveTo(-s.l / 2, 0); shell.lineTo(s.l / 2, 0); shell.quadraticCurveTo(s.l * 0.1, s.h * 0.9, -s.l * 0.42, s.h); shell.lineTo(-s.l / 2, s.h * 0.85); shell.closePath();
-                const geo = new THREE.ExtrudeGeometry(shell, { depth: s.w, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.018, bevelSegments: 4, curveSegments: 14 });
-                geo.translate(0, 0, -s.w / 2);
-                sg.add(mesh(geo, M.paint));
-                // the open mouth sits in the tall end (local -x); the group turns round so it faces the wind
-                sg.add(mesh(new THREE.PlaneGeometry(s.w * 0.86, s.h * 0.62).rotateY(-Math.PI / 2), M.gap, { pos: [-s.l / 2 - 0.021, s.h * 0.45, 0], shadow: false }));
-                sg.rotation.y = Math.PI;
+                const sg = scoopGroup(s, M);
                 sg.position.set(x, h0.point.y - 0.012, 0);
                 attach(pivot, sg); sg.traverse(o => { if (o.isMesh) o.userData.part = 'hood'; });
             }
@@ -1751,6 +1801,42 @@ function buildCar(P) {
         }
     }
 
+    // Rally kit: a four-lamp light pod on the bonnet, a roof scoop and mud flaps behind every wheel
+    if (P.rally) {
+        V.group.updateMatrixWorld(true);
+        const hp = V.parts.hood.pivot, xp = xu(P.hoodU0 + 0.05);
+        const hh = hit([V.hoodMesh], new THREE.Vector3(xp, 4, 0), new THREE.Vector3(0, -1, 0));
+        if (hh) {
+            const pod = new THREE.Group();
+            pod.add(mesh(new RoundedBoxGeometry(0.07, 0.05, 1.02, 2, 0.015), M.black, { pos: [0, 0.03, 0] }));
+            for (const side of [1, -1]) pod.add(mesh(new THREE.BoxGeometry(0.05, 0.06, 0.03), M.black, { pos: [-0.04, 0.0, side * 0.46] }));
+            const lens = phys({ color: '#dfe6ee', emissive: '#fff4dc', emissiveIntensity: 0, roughness: 0.15, metalness: 0, clearcoat: 1 });
+            V.lightsHead.push(lens);
+            for (const z of [-0.39, -0.13, 0.13, 0.39]) {
+                const can = new THREE.Group();
+                can.add(mesh(new THREE.CylinderGeometry(0.072, 0.066, 0.07, 28).rotateZ(Math.PI / 2), M.black));
+                can.add(mesh(new THREE.TorusGeometry(0.066, 0.008, 8, 28).rotateY(Math.PI / 2), M.trim, { pos: [0.036, 0, 0] }));
+                can.add(mesh(new THREE.CircleGeometry(0.06, 28).rotateY(Math.PI / 2), lens, { pos: [0.037, 0, 0], shadow: false }));
+                can.add(mesh(new THREE.BoxGeometry(0.004, 0.05, 0.004), M.black, { pos: [0.039, 0, 0], shadow: false }));
+                can.position.set(0.02, 0.09, z); pod.add(can);
+            }
+            pod.position.set(xp, hh.point.y + 0.01, 0);
+            attach(hp, pod); pod.traverse(o => { if (o.isMesh) o.userData.part = 'hood'; });
+        }
+        const rh = roofHit(xw1 - 0.32, 0);
+        if (rh) { const rs = scoopGroup({ w: 0.3, l: 0.34, h: 0.07 }, M); rs.position.set(xw1 - 0.32, rh.point.y - 0.012, 0); V.group.add(rs); }
+        const flapTex = canvasTex(128, 160, (ctx, w, h) => {
+            ctx.fillStyle = '#0e0f11'; ctx.fillRect(0, 0, w, h);
+            ctx.fillStyle = '#d9b03c'; ctx.fillRect(0, h - 34, w, 10);
+            ctx.fillStyle = '#eef0f2'; ctx.font = '800 20px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('VELONIX', w / 2, h - 46);
+        });
+        const flapM = std({ map: flapTex, roughness: 0.85, metalness: 0 });
+        for (const a of axles) for (const side of [1, -1]) {
+            const fh = P.tireR + 0.04;
+            V.group.add(mesh(new THREE.BoxGeometry(0.01, fh, P.tireW + 0.07), flapM, { pos: [a.x - archR * 0.96, 0.07 + fh / 2, side * zWheel] }));
+        }
+    }
+
     // ---- aero: lip spoiler & GT wing on trunk
     {
         const tp = V.parts.trunk.pivot;
@@ -1923,6 +2009,39 @@ function rebuildLivery(V, P) {
     // decal x runs nose to tail (the stripes), y across the car: up must be sideways, or the stripes come out as a
     // short band across the roof
     V.liveryMeshes = addDecal(targets, center, new THREE.Vector3(0, 1, 0), new THREE.Vector3(P.L + 0.3, 0.62, 2.0), mat, { up: new THREE.Vector3(0, 0, 1), minDot: 0.45 });
+    if (id === 'rally') V.liveryMeshes.push(...rallySides(V, P));
+}
+const RALLY = {};
+function rallySides(V, P) {
+    if (!RALLY.flash) {
+        RALLY.flash = [false].map(mirror => decalMat(canvasTex(1024, 128, (ctx, w, h) => {
+            const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(217,176,60,0)'); g.addColorStop(0.18, '#d9b03c'); g.addColorStop(1, '#d9b03c');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, 70); ctx.lineTo(w, 30); ctx.lineTo(w, 58); ctx.lineTo(0, 90); ctx.fill();
+            ctx.fillStyle = '#f2f2f2'; ctx.beginPath(); ctx.moveTo(w * 0.1, 96); ctx.lineTo(w, 66); ctx.lineTo(w, 84); ctx.lineTo(w * 0.1, 106); ctx.fill();
+            for (let i = 0; i < 6; i++) { ctx.fillStyle = `rgba(242,242,242,${0.9 - i * 0.14})`; ctx.fillRect(w * 0.05 + i * 26, 100 - i * 3, 14, 14); }
+        }, { mirror }), { rough: 0.3 }));
+        RALLY.num = [false].map(mirror => decalMat(canvasTex(256, 256, (ctx, w, h) => {
+            ctx.fillStyle = '#f4f4f4'; ctx.beginPath(); ctx.arc(w / 2, h / 2, 118, 0, Math.PI * 2); ctx.fill();
+            ctx.lineWidth = 10; ctx.strokeStyle = '#d9b03c'; ctx.stroke();
+            ctx.fillStyle = '#101114'; ctx.font = '800 132px Orbitron, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('07', w / 2, h / 2 + 6);
+        }, { mirror }), { rough: 0.3 }));
+    }
+    const out = [], [axF, axR] = [P.L / 2 - P.frontOH, P.L / 2 - P.frontOH - P.wheelbase], arch = P.tireR + 0.06;
+    for (const side of [1, -1]) {
+        const doors = (V.doorMeshes || []).filter(d => d.side === side);
+        const T = [{ mesh: V.body, parent: V.group }, ...doors.map(d => ({ mesh: d.mesh, parent: d.pivot }))];
+        const dir = new THREE.Vector3(0, 0, side), up = new THREE.Vector3(0, 1, 0), mi = 0;  // projecting from each side already keeps the art the right way round
+        const xc = (axF + axR) / 2, len = axF - axR - arch * 2, yc = P.tireR + 0.2;
+        const h0 = hit(T.map(t => t.mesh), new THREE.Vector3(xc, yc, side * 3), new THREE.Vector3(0, 0, -side));
+        if (h0) out.push(...addDecal(T, h0.point, dir, new THREE.Vector3(len, 0.34, 1.2), RALLY.flash[mi], { up, minDot: 0.3 }));
+        const d0 = doors.find(d => d.k === 0);
+        if (d0) {
+            const xd = (P.doors[0].x0 + P.doors[0].x1) / 2, h1 = hit([d0.mesh], new THREE.Vector3(xd, P.tireR + 0.5, side * 3), new THREE.Vector3(0, 0, -side));
+            if (h1) out.push(...addDecal([{ mesh: d0.mesh, parent: d0.pivot }], h1.point, dir, new THREE.Vector3(0.36, 0.36, 0.8), RALLY.num[mi], { up, minDot: 0.3 }));
+        }
+    }
+    out.forEach(m => { m.renderOrder = 4; });
+    return out;
 }
 
 // ==========================================
