@@ -174,7 +174,7 @@ Sudasun
 ---
 
 ## License
-This project is for educational and portfolio purposes.
+MIT. See [LICENSE](LICENSE).
 
 ## Validation
 
