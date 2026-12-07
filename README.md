@@ -1,14 +1,14 @@
-# 🚗 Velonix Customs: 3D Car Showroom and Configurator
+# Velonix Customs: 3D Car Showroom and Configurator
 
 An interactive 3D vehicle customization platform that allows users to design and visualize vehicles in real-time.
 
-**🌐 Live demo: [velonixsun.vercel.app](https://velonixsun.vercel.app)**
+**Live demo: [velonixsun.vercel.app](https://velonixsun.vercel.app)**
 
 ![Velonix demo: live 3D showroom, model switching, revving in the Engine Room and the configurator](screenshots/demo.gif)
 
 *Live 3D hero → drag to rotate and switch models → rev it in the Engine Room, crank the volume to MAX, flash the lights and do a burnout → open the vehicle in the configurator.*
 
-## 🔥 Overview
+## Overview
 Velonix is a futuristic web-based configurator where users can:
 - Select different vehicle models
 - Customize colors, wheels, and engine types
@@ -21,7 +21,7 @@ This project demonstrates front-end development, UI/UX design, and 3D rendering 
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 - HTML5
 - CSS3
@@ -32,29 +32,29 @@ This project demonstrates front-end development, UI/UX design, and 3D rendering 
 
 ---
 
-## ⚙️ Features
+## Features
 
-- 🎨 Real-time vehicle customization
-- 🚘 Multiple vehicle types (cars, bikes, trucks, and SUVs)
-- 🏁 Fourteen vehicles, including nine special editions: **Raijin GT-R** (twin-turbo JDM legend), **Stallion 427** (fastback muscle car with hood scoop and racing stripes), **Zenith LM** (Le Mans-style hypercar with a shark fin), **Kestrel WRX-R** (gravel rally hatch with a light pod, roof scoop and mud flaps) **Kitsune 20B** (rotary drift coupe), **Vesuvio V12** (Italian V12 berlinetta), **Ostwind GT** (German grand tourer), **Falke ST6** (German sports saloon) and **Basalt 4x4** (luxury off-roader with side pipes and a spare wheel). They are original designs inspired by famous car types, with no real brand names or logos, each with its own launch spec
-- 🔊 A different synthesised engine for every vehicle: twin-turbo V8, V12, supercharged V8, diesel, straight-six, big-block V8, V10 with a race gearbox whine, a turbo boxer-four with anti-lag bangs, a twin-rotor rotary, a screaming naturally aspirated V12, a crackling hot-V V8, a high-revving straight-six, a side-exit off-roader V8 and a superbike four
-- 💰 Dynamic pricing system
-- 📊 Live performance stats (speed, acceleration, handling)
-- 🛰️ Live 3D home page: drag to rotate, switch models, scroll-driven camera
-- 🔊 Engine Room: a per-cylinder engine synth. The starter cranks, the engine catches, revs keep climbing without a limiter and it crackles on lift-off. Each vehicle sounds different: cross-plane V8 burble with turbo flutter, screaming V12, supercharger whine, diesel clatter with a blow-off hiss, high-revving inline-4. Volume goes up to MAX, plus horn, headlight flash and burnout
-- 🎧 Sound check in the Lab: start your build and rev it; the power core (combustion, Ion Drive whine, Dark Matter drone) and the exhaust option change the sound
-- ✨ Signature looks (six one-click themes), Surprise me, undo/redo and reset
-- 🖌️ Hover a colour to try it on the car; any custom colour by picker or hex
-- 💾 My Garage: save builds on your device, share a link to the exact build, export a branded image
-- ⌨️ Keyboard shortcuts in the Lab (press `?`)
-- 🔗 The vehicle on screen opens straight in the configurator
-- 🎥 Interactive 3D rendering with orbit controls, interior views and materialize effects
-- 🌗 Dark and light themes shared across pages
-- 📱 Responsive design
+- Real-time vehicle customization
+- Multiple vehicle types (cars, bikes, trucks, and SUVs)
+- Fourteen vehicles, including nine special editions: **Raijin GT-R** (twin-turbo JDM legend), **Stallion 427** (fastback muscle car with hood scoop and racing stripes), **Zenith LM** (Le Mans-style hypercar with a shark fin), **Kestrel WRX-R** (gravel rally hatch with a light pod, roof scoop and mud flaps) **Kitsune 20B** (rotary drift coupe), **Vesuvio V12** (Italian V12 berlinetta), **Ostwind GT** (German grand tourer), **Falke ST6** (German sports saloon) and **Basalt 4x4** (luxury off-roader with side pipes and a spare wheel). They are original designs inspired by famous car types, with no real brand names or logos, each with its own launch spec
+- A different synthesised engine for every vehicle: twin-turbo V8, V12, supercharged V8, diesel, straight-six, big-block V8, V10 with a race gearbox whine, a turbo boxer-four with anti-lag bangs, a twin-rotor rotary, a screaming naturally aspirated V12, a crackling hot-V V8, a high-revving straight-six, a side-exit off-roader V8 and a superbike four
+- Dynamic pricing system
+- Live performance stats (speed, acceleration, handling)
+- Live 3D home page: drag to rotate, switch models, scroll-driven camera
+- Engine Room: a per-cylinder engine synth. The starter cranks, the engine catches, revs keep climbing without a limiter and it crackles on lift-off. Each vehicle sounds different: cross-plane V8 burble with turbo flutter, screaming V12, supercharger whine, diesel clatter with a blow-off hiss, high-revving inline-4. Volume goes up to MAX, plus horn, headlight flash and burnout
+- Sound check in the Lab: start your build and rev it; the power core (combustion, Ion Drive whine, Dark Matter drone) and the exhaust option change the sound
+- Signature looks (six one-click themes), Surprise me, undo/redo and reset
+- Hover a colour to try it on the car; any custom colour by picker or hex
+- My Garage: save builds on your device, share a link to the exact build, export a branded image
+- Keyboard shortcuts in the Lab (press `?`)
+- The vehicle on screen opens straight in the configurator
+- Interactive 3D rendering with orbit controls, interior views and materialize effects
+- Dark and light themes shared across pages
+- Responsive design
 
 ---
 
-## 📸 Screenshots
+## Screenshots
 
 ### Home: live 3D showroom
 
@@ -91,9 +91,9 @@ The theme choice is shared between the home page and the configurator.
 
 ---
 
-## 🚀 Live Demo
+## Live Demo
 
-👉 **[velonixsun.vercel.app](https://velonixsun.vercel.app)**, deployed on Vercel from the `main` branch.
+**[velonixsun.vercel.app](https://velonixsun.vercel.app)**, deployed on Vercel from the `main` branch.
 
 | Page | Link |
 |------|------|
@@ -102,7 +102,7 @@ The theme choice is shared between the home page and the configurator.
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 ```
 velonix-car-configurator/
 │── index.html        # Home: live 3D showroom, About, Engine Room, Lab intro
@@ -122,7 +122,7 @@ velonix-car-configurator/
 
 ---
 
-## 🧪 Testing
+## Testing
 
 ```bash
 npm ci --prefix tests                                   # one-off: installs puppeteer-core
@@ -135,7 +135,7 @@ node --test tests/engine-audio.test.cjs tests/browser.test.cjs
 
 ---
 
-## 🧠 What I Learned
+## What I Learned
 
 - Working with 3D graphics using Three.js  
 - Managing application state in JavaScript  
@@ -145,7 +145,7 @@ node --test tests/engine-audio.test.cjs tests/browser.test.cjs
 
 ---
 
-## 🔧 Future Improvements
+## Future Improvements
 
 - Backend integration for real orders
 - User authentication system
@@ -154,14 +154,14 @@ node --test tests/engine-audio.test.cjs tests/browser.test.cjs
 
 ---
 
-## 👤 Author
+## Author
 
 Sudasun
 - GitHub: https://github.com/SUDARSUN-24
 
 ---
 
-## 📄 License
+## License
 This project is for educational and portfolio purposes.
 
 ## Validation
