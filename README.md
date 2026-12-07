@@ -6,6 +6,16 @@ An interactive 3D vehicle customization platform that allows users to design and
 
 **Live demo: [velonixsun.vercel.app](https://velonixsun.vercel.app)**
 
+| | |
+| --- | --- |
+| **What it is** | A 3D vehicle showroom and configurator in the browser, with a synthesised engine sound for each vehicle |
+| **Live demo** | https://velonixsun.vercel.app |
+| **Case study** | https://sudasun.vercel.app/work/velonix |
+| **Stack** | HTML, CSS and JavaScript, Three.js r160, Lenis, Web Audio API with an AudioWorklet |
+| **Run it** | No build step. Serve the folder with any static server, for example `npx serve .`, and open the address it prints |
+| **Tests** | `npm ci --prefix tests`, then `node --test tests/engine-audio.test.cjs tests/browser.test.cjs` (55 tests). They run on GitHub Actions for every push |
+| **What I built** | I built all of it myself: the design, the 3D scenes, the configurator, the engine sound and the tests |
+
 ![Velonix demo: live 3D showroom, model switching, revving in the Engine Room and the configurator](screenshots/demo.gif)
 
 *Live 3D hero → drag to rotate and switch models → rev it in the Engine Room, crank the volume to MAX, flash the lights and do a burnout → open the vehicle in the configurator.*
