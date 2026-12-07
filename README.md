@@ -1,5 +1,7 @@
 # Velonix Customs: 3D Car Showroom and Configurator
 
+[![Tests](https://github.com/SUDARSUN-24/Velonix/actions/workflows/test.yml/badge.svg)](https://github.com/SUDARSUN-24/Velonix/actions/workflows/test.yml)
+
 An interactive 3D vehicle customization platform that allows users to design and visualize vehicles in real-time.
 
 **Live demo: [velonixsun.vercel.app](https://velonixsun.vercel.app)**
