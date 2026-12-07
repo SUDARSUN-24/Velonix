@@ -174,7 +174,7 @@ Sudasun
 ---
 
 ## License
-MIT. See [LICENSE](LICENSE).
+All rights reserved. Reuse needs my written permission. See [LICENSE](LICENSE).
 
 ## Validation
 
