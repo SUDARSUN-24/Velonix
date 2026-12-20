@@ -161,6 +161,8 @@
   <script>
     // Shows the error panel. three.js comes from a CDN: if it can't be fetched the module below never runs,
     // so its onerror lands here too instead of leaving the loader up forever.
+    // If lab.js cannot be downloaded, show the message (a listener instead of onerror="" so the page's CSP can forbid inline handlers).
+    window.addEventListener('error', function (e) { if (e.target && e.target.tagName === 'SCRIPT' && /lab\.js/.test(e.target.src)) velonixFail(); }, true);
     function velonixFail(message) {
       var err = document.getElementById('err'), box = document.createElement('div'), h = document.createElement('h3'), p = document.createElement('p');
       h.textContent = '3D studio unavailable';
@@ -173,6 +175,6 @@
       if (document.documentElement.classList.contains('showroom')) parent.postMessage({ velonix: 'error' }, location.origin);
     }
   </script>
-  <script type="module" src="lab.js" onerror="velonixFail()"></script>
+  <script type="module" src="lab.js"></script>
 </body>
 </html>
